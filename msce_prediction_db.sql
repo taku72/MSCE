@@ -140,6 +140,32 @@ CREATE TABLE reports (
     INDEX idx_created_date (created_at)
 );
 
+-- MySQL schema for MSCE Prediction DB
+CREATE TABLE `User` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `username` VARCHAR(64) NOT NULL UNIQUE,
+    `password_hash` VARCHAR(128) NOT NULL,
+    `role` VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE `Grade` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `student_id` VARCHAR(32) NOT NULL,
+    `subject` VARCHAR(64) NOT NULL,
+    `score` FLOAT NOT NULL,
+    `teacher_id` INT,
+    `timestamp` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`teacher_id`) REFERENCES `User`(`id`) ON DELETE SET NULL
+);
+
+CREATE TABLE `Report` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `teacher_id` INT,
+    `file_path` VARCHAR(256) NOT NULL,
+    `timestamp` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`teacher_id`) REFERENCES `User`(`id`) ON DELETE SET NULL
+);
+
 -- Insert sample institutions (Mzuzu City Secondary Schools)
 INSERT INTO institutions (name, type, location, contact_email, contact_phone) VALUES
 ('Katoto Secondary School', 'secondary_school', 'Mzuzu City, Northern Region', 'katoto@msceprediction.mw', '+265 1 234 567'),

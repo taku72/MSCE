@@ -1,26 +1,43 @@
 {% extends 'base.html' %}
 {% block title %}Headteacher Dashboard{% endblock %}
 {% block content %}
-<h2>Headteacher Dashboard</h2>
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Report ID</th>
-            <th>Teacher ID</th>
-            <th>Timestamp</th>
-            <th>Download</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for report in reports %}
-        <tr>
-            <td>{{ report.id }}</td>
-            <td>{{ report.teacher_id }}</td>
-            <td>{{ report.timestamp }}</td>
-            <td><a href="{{ url_for('main.download_report', report_id=report.id) }}" class="btn btn-primary btn-sm">Download</a></td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-<a href="{{ url_for('main.logout') }}" class="btn btn-secondary">Logout</a>
+<div class="row">
+  <div class="col-lg-10 mx-auto">
+    <div class="card shadow-sm mb-4 animate__animated animate__fadeInDown">
+      <div class="card-body d-flex align-items-center gap-3">
+        <i class="bi bi-clipboard-data display-5 text-primary"></i>
+        <div>
+          <h2 class="mb-0">Welcome, {{ current_user.full_name or current_user.email }}!</h2>
+          <div class="text-muted">View and download all teacher reports here.</div>
+        </div>
+      </div>
+    </div>
+    <h3 class="mb-4 mt-4"><i class="bi bi-file-earmark-bar-graph"></i> Reports</h3>
+    <div class="card shadow-sm animate__animated animate__fadeInUp">
+      <div class="card-body">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Report ID</th>
+                    <th>Teacher ID</th>
+                    <th>Timestamp</th>
+                    <th>Download</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.id }}</td>
+                    <td>{{ report.teacher_id }}</td>
+                    <td>{{ report.timestamp }}</td>
+                    <td><a href="{{ url_for('main.download_report', report_id=report.id) }}" class="btn btn-primary btn-sm"><i class="bi bi-download"></i> Download</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 {% endblock %} 

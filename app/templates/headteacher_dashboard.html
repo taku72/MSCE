@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Headteacher Dashboard{% endblock %}
+{% block content %}
+<h2>Headteacher Dashboard</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Report ID</th>
+            <th>Teacher ID</th>
+            <th>Timestamp</th>
+            <th>Download</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for report in reports %}
+        <tr>
+            <td>{{ report.id }}</td>
+            <td>{{ report.teacher_id }}</td>
+            <td>{{ report.timestamp }}</td>
+            <td><a href="{{ url_for('main.download_report', report_id=report.id) }}" class="btn btn-primary btn-sm">Download</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('main.logout') }}" class="btn btn-secondary">Logout</a>
+{% endblock %} 

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+        {{ form.username.label }}
+        {{ form.username(class_='form-control') }}
+    </div>
+    <div class="mb-3">
+        {{ form.password.label }}
+        {{ form.password(class_='form-control') }}
+    </div>
+    <div class="mb-3">
+        {{ form.role.label }}
+        {{ form.role(class_='form-select') }}
+    </div>
+    {{ form.submit(class_='btn btn-success') }}
+</form>
+<a href="{{ url_for('main.logout') }}" class="btn btn-secondary mt-3">Logout</a>
+{% endblock %} 

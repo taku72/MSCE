@@ -1,0 +1,132 @@
+from flask import Blueprint, render_template, redirect, url_for, flash, request, send_file
+from flask_login import login_user, logout_user, login_required, current_user
+from . import db, login_manager
+from .models import User, Grade, Report
+from .forms import LoginForm, CreateUserForm, GradeUploadForm, IndividualGradeForm
+from .utils import load_model, predict_with_model, save_report
+import pandas as pd
+import os
+
+bp = Blueprint('main', __name__)
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+# --- Authentication ---
+@bp.route('/', methods=['GET', 'POST'])
+@bp.route('/login', methods=['GET', 'POST'])
+def login():
+    form = LoginForm()
+    if form.validate_on_submit():
+        user = User.query.filter_by(username=form.username.data).first()
+        if user and user.check_password(form.password.data):
+            login_user(user)
+            flash('Logged in successfully.', 'success')
+            if user.role == 'admin':
+                return redirect(url_for('main.admin_dashboard'))
+            elif user.role == 'teacher':
+                return redirect(url_for('main.teacher_dashboard'))
+            elif user.role == 'headteacher':
+                return redirect(url_for('main.headteacher_dashboard'))
+        else:
+            flash('Invalid username or password.', 'danger')
+    return render_template('login.html', form=form)
+
+@bp.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    flash('Logged out.', 'info')
+    return redirect(url_for('main.login'))
+
+# --- Admin ---
+@bp.route('/admin', methods=['GET', 'POST'])
+@login_required
+def admin_dashboard():
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    form = CreateUserForm()
+    if form.validate_on_submit():
+        if User.query.filter_by(username=form.username.data).first():
+            flash('Username already exists.', 'danger')
+        else:
+            user = User(username=form.username.data, role=form.role.data)
+            user.set_password(form.password.data)
+            db.session.add(user)
+            db.session.commit()
+            flash(f'{form.role.data.capitalize()} created.', 'success')
+    return render_template('admin_dashboard.html', form=form)
+
+# --- Teacher ---
+@bp.route('/teacher', methods=['GET', 'POST'])
+@login_required
+def teacher_dashboard():
+    if current_user.role != 'teacher':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    upload_form = GradeUploadForm()
+    indiv_form = IndividualGradeForm()
+    if upload_form.validate_on_submit() and upload_form.csv_file.data:
+        try:
+            df = pd.read_csv(upload_form.csv_file.data)
+            for _, row in df.iterrows():
+                grade = Grade(student_id=row['student_id'], subject=row['subject'], score=row['score'], teacher_id=current_user.id)
+                db.session.add(grade)
+            db.session.commit()
+            flash('Grades uploaded successfully.', 'success')
+        except Exception as e:
+            flash(f'Error uploading CSV: {str(e)}', 'danger')
+    if indiv_form.validate_on_submit() and indiv_form.student_id.data:
+        try:
+            grade = Grade(student_id=indiv_form.student_id.data, subject=indiv_form.subject.data, score=indiv_form.score.data, teacher_id=current_user.id)
+            db.session.add(grade)
+            db.session.commit()
+            flash('Grade added.', 'success')
+        except Exception as e:
+            flash(f'Error adding grade: {str(e)}', 'danger')
+    return render_template('teacher_dashboard.html', upload_form=upload_form, indiv_form=indiv_form)
+
+@bp.route('/teacher/report', methods=['GET', 'POST'])
+@login_required
+def generate_report():
+    if current_user.role != 'teacher':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    grades = Grade.query.filter_by(teacher_id=current_user.id).all()
+    if not grades:
+        flash('No grades to generate report.', 'warning')
+        return redirect(url_for('main.teacher_dashboard'))
+    df = pd.DataFrame([{ 'student_id': g.student_id, 'subject': g.subject, 'score': g.score } for g in grades])
+    try:
+        model = load_model('xgboost_model.pkl')  # Example: use xgboost
+        df['prediction'] = predict_with_model(model, df[['score']])
+        file_path = save_report(df, current_user.id)
+        report = Report(teacher_id=current_user.id, file_path=file_path)
+        db.session.add(report)
+        db.session.commit()
+        flash('Report generated.', 'success')
+        return send_file(file_path, as_attachment=True)
+    except Exception as e:
+        flash(f'Error generating report: {str(e)}', 'danger')
+        return redirect(url_for('main.teacher_dashboard'))
+
+# --- Headteacher ---
+@bp.route('/headteacher', methods=['GET'])
+@login_required
+def headteacher_dashboard():
+    if current_user.role != 'headteacher':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    reports = Report.query.all()
+    return render_template('headteacher_dashboard.html', reports=reports)
+
+@bp.route('/headteacher/report/<int:report_id>')
+@login_required
+def download_report(report_id):
+    if current_user.role != 'headteacher':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    report = Report.query.get_or_404(report_id)
+    return send_file(report.file_path, as_attachment=True) 

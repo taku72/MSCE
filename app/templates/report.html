@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Report{% endblock %}
+{% block content %}
+<h2>Prediction Report</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Student ID</th>
+            <th>Subject</th>
+            <th>Score</th>
+            <th>Prediction</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in report_data %}
+        <tr>
+            <td>{{ row.student_id }}</td>
+            <td>{{ row.subject }}</td>
+            <td>{{ row.score }}</td>
+            <td>{{ row.prediction }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('main.logout') }}" class="btn btn-secondary">Logout</a>
+{% endblock %} 

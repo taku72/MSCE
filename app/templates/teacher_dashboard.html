@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<h2>Teacher Dashboard</h2>
+<h4>Upload Grades (CSV)</h4>
+<form method="POST" enctype="multipart/form-data">
+    {{ upload_form.hidden_tag() }}
+    <div class="mb-3">
+        {{ upload_form.csv_file.label }}
+        {{ upload_form.csv_file(class_='form-control') }}
+    </div>
+    {{ upload_form.submit(class_='btn btn-primary') }}
+</form>
+<hr>
+<h4>Add Individual Grade</h4>
+<form method="POST">
+    {{ indiv_form.hidden_tag() }}
+    <div class="mb-3">
+        {{ indiv_form.student_id.label }}
+        {{ indiv_form.student_id(class_='form-control') }}
+    </div>
+    <div class="mb-3">
+        {{ indiv_form.subject.label }}
+        {{ indiv_form.subject(class_='form-control') }}
+    </div>
+    <div class="mb-3">
+        {{ indiv_form.score.label }}
+        {{ indiv_form.score(class_='form-control') }}
+    </div>
+    {{ indiv_form.submit(class_='btn btn-primary') }}
+</form>
+<hr>
+<a href="{{ url_for('main.generate_report') }}" class="btn btn-success">Generate & Download Report</a>
+<a href="{{ url_for('main.logout') }}" class="btn btn-secondary ms-2">Logout</a>
+{% endblock %} 

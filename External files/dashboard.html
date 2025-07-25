@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - MSCE Prediction System</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8f9fa;
+      line-height: 1.6;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #000000 0%, #333333 100%);
+      color: white;
+      padding: 20px 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: #DF1E26;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .nav-bar {
+      background: linear-gradient(135deg, #007847 0%, #005c34 100%);
+      padding: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .nav-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+    }
+
+    .nav-links li {
+      margin: 0;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border-bottom: 3px solid transparent;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      background: rgba(255,255,255,0.1);
+      border-bottom-color: #DF1E26;
+    }
+
+    .logout-btn {
+      padding: 10px 20px;
+      background: #DF1E26;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      margin: 10px 20px;
+      transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background: #b71c1c;
+      transform: translateY(-1px);
+    }
+
+    .main-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      border-left: 5px solid #DF1E26;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .stat-card h3 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #DF1E26;
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .chart-container {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .chart-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #007847 0%, #005c34 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 120, 71, 0.3);
+    }
+
+    .action-btn i {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .student-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .student-card {
+      background: #f8f9fa;
+      border: 1px solid #e1e1e1;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .student-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .student-card.at-risk {
+      border-left: 4px solid #e74c3c;
+      background: #fdf2f2;
+    }
+
+    .student-card.safe {
+      border-left: 4px solid #27ae60;
+      background: #f0f9f4;
+    }
+
+    .student-info h4 {
+      margin: 0 0 5px 0;
+      color: #333;
+    }
+
+    .student-info p {
+      margin: 0;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .risk-score {
+      text-align: center;
+      min-width: 80px;
+    }
+
+    .risk-score .score {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .risk-score.high .score {
+      color: #e74c3c;
+    }
+
+    .risk-score.low .score {
+      color: #27ae60;
+    }
+
+    .risk-score .label {
+      font-size: 0.8rem;
+      color: #666;
+    }
+
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .nav-content {
+        flex-direction: column;
+      }
+
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .student-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div>
+        <h1 id="dashboardTitle"><i class="fas fa-chart-line"></i> MSCE Prediction Dashboard</h1>
+        <p id="institutionName" style="font-size: 0.9rem; opacity: 0.9; margin: 5px 0 0 0;"></p>
+      </div>
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div>
+          <div id="userName">Welcome User</div>
+          <div id="userRole" style="font-size: 0.8rem; opacity: 0.8;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <div class="nav-content">
+      <ul class="nav-links">
+        <li><a href="#" class="active" onclick="showSection('overview')"><i class="fas fa-home"></i> Overview</a></li>
+        <li><a href="#" onclick="showSection('predictions')"><i class="fas fa-brain"></i> Predictions</a></li>
+        <li><a href="#" onclick="showSection('reports')"><i class="fas fa-file-alt"></i> Reports</a></li>
+        <li><a href="#" onclick="showSection('students')"><i class="fas fa-users"></i> Students</a></li>
+      </ul>
+      <a href="#" class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <!-- Overview Section -->
+    <div id="overview" class="section">
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <h3><i class="fas fa-users"></i> Total Students</h3>
+          <div class="stat-number" id="totalStudents">1,247</div>
+          <div class="stat-label">Registered in system</div>
+        </div>
+
+        <div class="stat-card">
+          <h3><i class="fas fa-chart-line"></i> Predictions Made</h3>
+          <div class="stat-number" id="predictionsCount">856</div>
+          <div class="stat-label">This academic year</div>
+        </div>
+
+        <div class="stat-card">
+          <h3><i class="fas fa-percentage"></i> Accuracy Rate</h3>
+          <div class="stat-number" id="accuracyRate">94.2%</div>
+          <div class="stat-label">Model performance</div>
+        </div>
+
+        <div class="stat-card">
+          <h3><i class="fas fa-exclamation-triangle"></i> At Risk</h3>
+          <div class="stat-number" style="color: #e74c3c;" id="overviewAtRisk">23</div>
+          <div class="stat-label">Students need intervention</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <h3 class="chart-title">Performance Prediction Trends</h3>
+        <canvas id="performanceChart" width="400" height="200"></canvas>
+      </div>
+
+      <div class="action-buttons">
+        <button class="action-btn" onclick="showSection('students')" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>View At-Risk Students</div>
+        </button>
+        <button class="action-btn" onclick="showSection('predictions')">
+          <i class="fas fa-brain"></i>
+          <div>Make Predictions</div>
+        </button>
+        <button class="action-btn" onclick="uploadData()">
+          <i class="fas fa-upload"></i>
+          <div>Upload Student Data</div>
+        </button>
+        <button class="action-btn" onclick="showSection('reports')">
+          <i class="fas fa-file-alt"></i>
+          <div>Generate Reports</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Predictions Section -->
+    <div id="predictions" class="section" style="display: none;">
+      <div class="dashboard-grid">
+        <div class="chart-container">
+          <h3 class="chart-title">ML Model Performance Comparison</h3>
+          <canvas id="modelChart" width="400" height="200"></canvas>
+        </div>
+
+        <div class="stat-card">
+          <h3><i class="fas fa-graduation-cap"></i> MSCE Grading System</h3>
+          <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <thead>
+              <tr style="background: #f8f9fa;">
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Grade</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Marks (%)</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Remark</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">1</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">80-100</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #27ae60; font-weight: bold;">Strong Distinction</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">2</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">70-79</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #2ecc71; font-weight: bold;">Weak Distinction</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">3</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">65-69</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #2980b9; font-weight: bold;">Credit</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">4</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">60-64</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #2980b9; font-weight: bold;">Credit</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">5</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">55-59</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #2980b9; font-weight: bold;">Credit</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">6</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">50-54</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #2980b9; font-weight: bold;">Credit</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">7</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">45-49</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #f39c12; font-weight: bold;">Pass</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">8</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">40-44</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #f39c12; font-weight: bold;">Pass</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">9</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">0-39</td>
+                <td style="padding: 8px; border: 1px solid #ddd; color: #e74c3c; font-weight: bold;">Fail</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <h3>Available ML Models</h3>
+        <ul style="list-style: none; padding: 0;">
+          <li style="padding: 10px; border-bottom: 1px solid #eee;">
+            <strong>SVM (RBF Kernel)</strong> - Accuracy: 94.2% | Best for complex patterns
+          </li>
+          <li style="padding: 10px; border-bottom: 1px solid #eee;">
+            <strong>Random Forest</strong> - Accuracy: 92.8% | Robust ensemble method
+          </li>
+          <li style="padding: 10px; border-bottom: 1px solid #eee;">
+            <strong>Decision Tree</strong> - Accuracy: 89.5% | Interpretable decisions
+          </li>
+          <li style="padding: 10px;">
+            <strong>Neural Network</strong> - Accuracy: 91.3% | Deep learning approach
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Reports Section -->
+    <div id="reports" class="section" style="display: none;">
+      <div class="chart-container">
+        <h3><i class="fas fa-chart-bar"></i> Reports Dashboard</h3>
+        <p>Generate new reports and view existing reports based on your role and access level.</p>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Content will be populated by customizeReportsSection() based on user role -->
+      </div>
+
+      <div class="chart-container">
+        <h3><i class="fas fa-info-circle"></i> Report Information</h3>
+        <div class="dashboard-grid">
+          <div style="padding: 15px;">
+            <h4>Report Types Available:</h4>
+            <ul style="margin-top: 10px;">
+              <li><strong>Performance Reports:</strong> Student and institutional performance analysis</li>
+              <li><strong>Prediction Reports:</strong> ML model accuracy and prediction summaries</li>
+              <li><strong>Intervention Reports:</strong> At-risk student identification and support plans</li>
+              <li><strong>Comparative Reports:</strong> Historical trends and benchmarking</li>
+            </ul>
+          </div>
+          <div style="padding: 15px;">
+            <h4>Report Formats:</h4>
+            <ul style="margin-top: 10px;">
+              <li><strong>PDF:</strong> Downloadable formatted reports</li>
+              <li><strong>Excel:</strong> Data analysis and manipulation</li>
+              <li><strong>Email:</strong> Automated distribution to stakeholders</li>
+              <li><strong>Dashboard:</strong> Interactive online viewing</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students Section -->
+    <div id="students" class="section" style="display: none;">
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <h3><i class="fas fa-exclamation-triangle" style="color: #e74c3c;"></i> At Risk Students</h3>
+          <div class="stat-number" style="color: #e74c3c;" id="atRiskCount">23</div>
+          <div class="stat-label">Predicted to fail MSCE</div>
+        </div>
+
+        <div class="stat-card">
+          <h3><i class="fas fa-check-circle" style="color: #27ae60;"></i> Safe Students</h3>
+          <div class="stat-number" style="color: #27ae60;" id="safeCount">1,224</div>
+          <div class="stat-label">Predicted to pass MSCE</div>
+        </div>
+      </div>
+
+      <!-- Risk Assessment Chart -->
+      <div class="chart-container">
+        <h3 class="chart-title">Student Risk Distribution</h3>
+        <canvas id="riskChart" width="400" height="200"></canvas>
+      </div>
+
+      <!-- At Risk Students List -->
+      <div class="chart-container">
+        <h3 style="color: #e74c3c; margin-bottom: 20px;">
+          <i class="fas fa-exclamation-triangle"></i> Students At Risk
+        </h3>
+        <div class="student-list" id="atRiskStudents">
+          <!-- Students will be populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Safe Students List -->
+      <div class="chart-container">
+        <h3 style="color: #27ae60; margin-bottom: 20px;">
+          <i class="fas fa-check-circle"></i> Students Not At Risk
+        </h3>
+        <div class="student-list" id="safeStudents">
+          <!-- Students will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add hidden file input for CSV upload -->
+  <input type="file" id="csvUploadInput" accept=".csv" style="display:none" />
+
+  <script>
+    // No authentication required - direct access
+    function checkAuthentication() {
+      // Set default user context for demo purposes
+      const userEmail = localStorage.getItem('userEmail') || 'demo@msceprediction.mw';
+      const userRole = localStorage.getItem('userRole') || 'admin';
+      const userInstitution = localStorage.getItem('userInstitution') || 'MSCE Prediction System';
+
+      // Store default values if not set
+      if (!localStorage.getItem('userEmail')) {
+        localStorage.setItem('userEmail', userEmail);
+        localStorage.setItem('userRole', userRole);
+        localStorage.setItem('userInstitution', userInstitution);
+        localStorage.setItem('userFullName', 'Demo User');
+        localStorage.setItem('userId', '1');
+        localStorage.setItem('loginTime', new Date().toISOString());
+      }
+
+      return true;
+    }
+
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      if (checkAuthentication()) {
+        loadUserInfo();
+        customizeDashboardByRole();
+        initializeCharts();
+        updateStats();
+        loadStudentData();
+      }
+    });
+
+    function loadUserInfo() {
+      const userEmail = localStorage.getItem('userEmail') || 'user@example.com';
+      const userRole = localStorage.getItem('userRole') || 'teacher';
+      const userInstitution = localStorage.getItem('userInstitution') || getDefaultInstitution(userRole);
+
+      document.getElementById('userName').textContent = userEmail;
+      document.getElementById('userRole').textContent = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+      document.getElementById('userAvatar').textContent = userEmail.charAt(0).toUpperCase();
+
+      // Set institutional context
+      setInstitutionalContext(userRole, userInstitution);
+
+      // Store role globally for other functions
+      window.currentUserRole = userRole;
+    }
+
+    function getDefaultInstitution(role) {
+      const institutions = {
+        admin: 'MSCE Prediction System',
+        headteacher: 'Mzuzu Secondary School',
+        teacher: 'Mzuzu Secondary School',
+        ministry: 'Ministry of Education, Science and Technology'
+      };
+      return institutions[role] || 'Educational Institution';
+    }
+
+    function setInstitutionalContext(role, institution) {
+      const titleElement = document.getElementById('dashboardTitle');
+      const institutionElement = document.getElementById('institutionName');
+
+      switch(role) {
+        case 'admin':
+          titleElement.innerHTML = '<i class="fas fa-cogs"></i> System Administration Dashboard';
+          institutionElement.textContent = 'MSCE Prediction System - Administrative Panel';
+          break;
+        case 'headteacher':
+          titleElement.innerHTML = '<i class="fas fa-school"></i> School Management Dashboard';
+          institutionElement.textContent = institution + ' - Head Teacher Portal';
+          break;
+        case 'teacher':
+          titleElement.innerHTML = '<i class="fas fa-chalkboard-teacher"></i> Teacher Dashboard';
+          institutionElement.textContent = institution + ' - Mathematics Department';
+          break;
+        case 'ministry':
+          titleElement.innerHTML = '<i class="fas fa-landmark"></i> National Education Dashboard';
+          institutionElement.textContent = 'Ministry of Education, Science and Technology - Republic of Malawi';
+          break;
+      }
+    }
+
+    function customizeDashboardByRole() {
+      const userRole = localStorage.getItem('userRole') || 'teacher';
+
+      // Hide/show navigation items based on role
+      customizeNavigation(userRole);
+
+      // Customize dashboard content
+      customizeOverviewSection(userRole);
+      customizeStudentsSection(userRole);
+      customizePredictionsSection(userRole);
+      customizeReportsSection(userRole);
+    }
+
+    function customizeNavigation(role) {
+      const navLinks = document.querySelectorAll('.nav-links li');
+
+      switch(role) {
+        case 'admin':
+          // Admin sees everything
+          break;
+        case 'headteacher':
+          // Head teacher sees overview, reports, students but limited predictions
+          break;
+        case 'teacher':
+          // Teacher sees predictions, students, limited reports
+          break;
+        case 'ministry':
+          // Ministry sees overview, reports, limited student details
+          hideNavItem('predictions');
+          break;
+      }
+    }
+
+    function hideNavItem(sectionName) {
+      const navLinks = document.querySelectorAll('.nav-links a');
+      navLinks.forEach(link => {
+        if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(sectionName)) {
+          link.parentElement.style.display = 'none';
+        }
+      });
+    }
+
+    function customizeOverviewSection(role) {
+      const actionButtons = document.querySelector('.action-buttons');
+
+      switch(role) {
+        case 'admin':
+          // Admin sees all buttons
+          addAdminButtons(actionButtons);
+          break;
+        case 'headteacher':
+          // Head teacher focuses on oversight
+          addHeadTeacherButtons(actionButtons);
+          break;
+        case 'teacher':
+          // Teacher focuses on student management
+          addTeacherButtons(actionButtons);
+          break;
+        case 'ministry':
+          // Ministry focuses on reports and analytics
+          addMinistryButtons(actionButtons);
+          break;
+      }
+    }
+
+    function addAdminButtons(container) {
+      container.innerHTML = `
+        <button class="action-btn" onclick="showSection('students')" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>Manage At-Risk Students</div>
+        </button>
+        <button class="action-btn" onclick="showSection('predictions')">
+          <i class="fas fa-brain"></i>
+          <div>ML Model Management</div>
+        </button>
+        <button class="action-btn" onclick="uploadData()">
+          <i class="fas fa-upload"></i>
+          <div>System Data Upload</div>
+        </button>
+        <button class="action-btn" onclick="showSection('reports')">
+          <i class="fas fa-cogs"></i>
+          <div>System Administration</div>
+        </button>
+      `;
+    }
+
+    function addHeadTeacherButtons(container) {
+      container.innerHTML = `
+        <button class="action-btn" onclick="showSection('students')" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>Review At-Risk Students</div>
+        </button>
+        <button class="action-btn" onclick="showSection('reports')">
+          <i class="fas fa-file-alt"></i>
+          <div>School Performance Reports</div>
+        </button>
+        <button class="action-btn" onclick="uploadData()">
+          <i class="fas fa-users"></i>
+          <div>Teacher Performance</div>
+        </button>
+        <button class="action-btn" onclick="exportData()">
+          <i class="fas fa-download"></i>
+          <div>Export School Data</div>
+        </button>
+      `;
+    }
+
+    function addTeacherButtons(container) {
+      container.innerHTML = `
+        <button class="action-btn" onclick="showSection('students')" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>My At-Risk Students</div>
+        </button>
+        <button class="action-btn" onclick="showSection('predictions')">
+          <i class="fas fa-brain"></i>
+          <div>Make Predictions</div>
+        </button>
+        <button class="action-btn" onclick="uploadData()">
+          <i class="fas fa-upload"></i>
+          <div>Upload Class Data</div>
+        </button>
+        <button class="action-btn" onclick="showSection('reports')">
+          <i class="fas fa-chart-bar"></i>
+          <div>Class Reports</div>
+        </button>
+      `;
+    }
+
+    function addMinistryButtons(container) {
+      container.innerHTML = `
+        <button class="action-btn" onclick="showSection('reports')">
+          <i class="fas fa-flag"></i>
+          <div>National Analytics</div>
+        </button>
+        <button class="action-btn" onclick="exportData()">
+          <i class="fas fa-download"></i>
+          <div>Policy Reports</div>
+        </button>
+        <button class="action-btn" onclick="uploadData()">
+          <i class="fas fa-chart-line"></i>
+          <div>Trend Analysis</div>
+        </button>
+        <button class="action-btn" onclick="showSection('students')" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>National Risk Overview</div>
+        </button>
+      `;
+    }
+
+    function customizeStudentsSection(role) {
+      const studentsSection = document.getElementById('students');
+
+      switch(role) {
+        case 'admin':
+          // Admin sees full student management
+          addAdminStudentFeatures(studentsSection);
+          break;
+        case 'headteacher':
+          // Head teacher sees school-level overview
+          addHeadTeacherStudentFeatures(studentsSection);
+          break;
+        case 'teacher':
+          // Teacher sees their class students
+          addTeacherStudentFeatures(studentsSection);
+          break;
+        case 'ministry':
+          // Ministry sees aggregated data only
+          addMinistryStudentFeatures(studentsSection);
+          break;
+      }
+    }
+
+    function addAdminStudentFeatures(section) {
+      // Admin gets additional management tools
+      const adminTools = document.createElement('div');
+      adminTools.className = 'chart-container';
+      adminTools.innerHTML = `
+        <h3><i class="fas fa-cogs"></i> Administrative Tools</h3>
+        <div class="action-buttons">
+          <button class="action-btn">Bulk Student Import</button>
+          <button class="action-btn">System Settings</button>
+          <button class="action-btn">User Management</button>
+          <button class="action-btn">Data Backup</button>
+        </div>
+      `;
+      section.appendChild(adminTools);
+    }
+
+    function addHeadTeacherStudentFeatures(section) {
+      // Head teacher gets school oversight tools
+      const schoolTools = document.createElement('div');
+      schoolTools.className = 'chart-container';
+      schoolTools.innerHTML = `
+        <h3><i class="fas fa-school"></i> School Management</h3>
+        <div class="action-buttons">
+          <button class="action-btn">Teacher Assignments</button>
+          <button class="action-btn">Class Performance</button>
+          <button class="action-btn">Parent Notifications</button>
+          <button class="action-btn">Intervention Plans</button>
+        </div>
+      `;
+      section.appendChild(schoolTools);
+    }
+
+    function addTeacherStudentFeatures(section) {
+      // Teacher gets classroom tools
+      const classTools = document.createElement('div');
+      classTools.className = 'chart-container';
+      classTools.innerHTML = `
+        <h3><i class="fas fa-chalkboard-teacher"></i> Classroom Tools</h3>
+        <div class="action-buttons">
+          <button class="action-btn">Add Student Grade</button>
+          <button class="action-btn">Create Intervention</button>
+          <button class="action-btn">Contact Parents</button>
+          <button class="action-btn">Progress Notes</button>
+        </div>
+      `;
+      section.appendChild(classTools);
+    }
+
+    function addMinistryStudentFeatures(section) {
+      // Ministry gets policy tools
+      const policyTools = document.createElement('div');
+      policyTools.className = 'chart-container';
+      policyTools.innerHTML = `
+        <h3><i class="fas fa-landmark"></i> Policy Analysis</h3>
+        <div class="action-buttons">
+          <button class="action-btn">Regional Comparison</button>
+          <button class="action-btn">Resource Allocation</button>
+          <button class="action-btn">Policy Impact</button>
+          <button class="action-btn">National Trends</button>
+        </div>
+      `;
+      section.appendChild(policyTools);
+    }
+
+    function customizePredictionsSection(role) {
+      const predictionsSection = document.getElementById('predictions');
+      const modelList = predictionsSection.querySelector('.stat-card ul');
+
+      if (role === 'ministry') {
+        // Ministry sees high-level model info only
+        if (modelList) {
+          modelList.innerHTML = `
+            <li style="padding: 10px; border-bottom: 1px solid #eee;">
+              <strong>National Model Performance</strong> - Overall Accuracy: 92.1%
+            </li>
+            <li style="padding: 10px;">
+              <strong>Regional Variations</strong> - Performance varies by district
+            </li>
+          `;
+        }
+      } else if (role === 'headteacher') {
+        // Head teacher sees school-specific model performance
+        if (modelList) {
+          modelList.innerHTML = `
+            <li style="padding: 10px; border-bottom: 1px solid #eee;">
+              <strong>School Model Accuracy</strong> - 93.5% for your institution
+            </li>
+            <li style="padding: 10px; border-bottom: 1px solid #eee;">
+              <strong>Best Performing Model</strong> - SVM (RBF Kernel) for your school
+            </li>
+            <li style="padding: 10px;">
+              <strong>Recommendation</strong> - Focus on Form 3 interventions
+            </li>
+          `;
+        }
+      }
+    }
+
+    function customizeReportsSection(role) {
+      const reportsSection = document.getElementById('reports');
+      const reportGrid = reportsSection.querySelector('.dashboard-grid');
+
+      switch(role) {
+        case 'admin':
+          reportGrid.innerHTML = `
+            <div class="stat-card">
+              <h3><i class="fas fa-file-plus"></i> Generate Reports</h3>
+              <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="generateReport('system')">System Performance Report</button>
+                <button class="action-btn" onclick="generateReport('user-activity')">User Activity Report</button>
+                <button class="action-btn" onclick="generateReport('ml-models')">ML Models Report</button>
+                <button class="action-btn" onclick="generateReport('data-analytics')">Data Analytics Report</button>
+              </div>
+            </div>
+            <div class="stat-card">
+              <h3><i class="fas fa-file-alt"></i> View Reports</h3>
+              <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="viewReports('system')">View System Reports</button>
+                <button class="action-btn" onclick="viewReports('historical')">Historical Reports</button>
+                <button class="action-btn" onclick="viewReports('scheduled')">Scheduled Reports</button>
+                <button class="action-btn" onclick="viewReports('archived')">Archived Reports</button>
+              </div>
+            </div>
+          `;
+          break;
+        case 'headteacher':
+          reportGrid.innerHTML = `
+            <div class="stat-card">
+              <h3><i class="fas fa-file-plus"></i> Generate Reports</h3>
+              <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="generateReport('school-performance')">School Performance Report</button>
+                <button class="action-btn" onclick="generateReport('teacher-effectiveness')">Teacher Effectiveness Report</button>
+                <button class="action-btn" onclick="generateReport('student-outcomes')">Student Outcomes Report</button>
+                <button class="action-btn" onclick="generateReport('intervention-summary')">Intervention Summary</button>
+              </div>
+            </div>
+            <div class="stat-card">
+              <h3><i class="fas fa-file-alt"></i> View Reports</h3>
+              <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="viewReports('monthly')">Monthly Reports</button>
+                <button class="action-btn" onclick="viewReports('termly')">Termly Reports</button>
+                <button class="action-btn" onclick="viewReports('annual')">Annual Reports</button>
+                <button class="action-btn" onclick="viewReports('comparative')">Comparative Reports</button>
+              </div>
+            </div>
+          `;
+          break;
+        case 'teacher':
+          reportGrid.innerHTML = `
+            <div class="stat-card">
+              <h3><i class="fas fa-file-plus"></i> Generate Reports</h3>
+              <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="generateReport('class-performance')">Class Performance Report</button>
+                <button class="action-btn" onclick="generateReport('student-progress')">Student Progress Report</button>
+                <button class="action-btn" onclick="generateReport('intervention-plans')">Intervention Plans</button>
+                <button class="action-btn" onclick="generateReport('parent-communication')">Parent Communication Report</button>
+              </div>
+            </div>
+            <div class="stat-card">
+              <h3><i class="fas fa-file-alt"></i> View Reports</h3>
+              <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="viewReports('weekly')">Weekly Reports</button>
+                <button class="action-btn" onclick="viewReports('monthly')">Monthly Reports</button>
+                <button class="action-btn" onclick="viewReports('student-individual')">Individual Student Reports</button>
+                <button class="action-btn" onclick="viewReports('prediction-accuracy')">Prediction Accuracy Reports</button>
+              </div>
+            </div>
+          `;
+          break;
+        case 'ministry':
+          reportGrid.innerHTML = `
+            <div class="stat-card">
+              <h3><i class="fas fa-file-plus"></i> Generate Reports</h3>
+              <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="generateReport('national-performance')">National Performance Report</button>
+                <button class="action-btn" onclick="generateReport('regional-analysis')">Regional Analysis Report</button>
+                <button class="action-btn" onclick="generateReport('policy-impact')">Policy Impact Report</button>
+                <button class="action-btn" onclick="generateReport('resource-allocation')">Resource Allocation Report</button>
+              </div>
+            </div>
+            <div class="stat-card">
+              <h3><i class="fas fa-file-alt"></i> View Reports</h3>
+              <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="viewReports('quarterly')">Quarterly Reports</button>
+                <button class="action-btn" onclick="viewReports('annual-national')">Annual National Reports</button>
+                <button class="action-btn" onclick="viewReports('trend-analysis')">Trend Analysis Reports</button>
+                <button class="action-btn" onclick="viewReports('international-comparison')">International Comparison</button>
+              </div>
+            </div>
+          `;
+          break;
+      }
+    }
+
+    function showSection(sectionName) {
+      // Hide all sections
+      const sections = document.querySelectorAll('.section');
+      sections.forEach(section => section.style.display = 'none');
+
+      // Show selected section
+      document.getElementById(sectionName).style.display = 'block';
+
+      // Update active nav link
+      const navLinks = document.querySelectorAll('.nav-links a');
+      navLinks.forEach(link => link.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function initializeCharts() {
+      // Performance Chart
+      const ctx1 = document.getElementById('performanceChart').getContext('2d');
+      new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Predicted Pass Rate',
+            data: [75, 78, 82, 79, 85, 78],
+            borderColor: '#007847',
+            backgroundColor: 'rgba(0, 120, 71, 0.1)',
+            tension: 0.4
+          }, {
+            label: 'Actual Pass Rate',
+            data: [73, 76, 80, 77, 83, 76],
+            borderColor: '#DF1E26',
+            backgroundColor: 'rgba(223, 30, 38, 0.1)',
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'top',
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100
+            }
+          }
+        }
+      });
+
+      // Model Comparison Chart
+      const ctx2 = document.getElementById('modelChart').getContext('2d');
+      new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['SVM (RBF)', 'Random Forest', 'Decision Tree', 'Neural Network'],
+          datasets: [{
+            label: 'Accuracy (%)',
+            data: [94.2, 92.8, 89.5, 91.3],
+            backgroundColor: [
+              '#007847',
+              '#DF1E26',
+              '#FFA726',
+              '#42A5F5'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100
+            }
+          }
+        }
+      });
+
+      // Risk Distribution Chart
+      const ctx3 = document.getElementById('riskChart');
+      if (ctx3) {
+        new Chart(ctx3.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: ['At Risk', 'Low Risk', 'Safe'],
+            datasets: [{
+              data: [23, 156, 1068],
+              backgroundColor: [
+                '#e74c3c',
+                '#f39c12',
+                '#27ae60'
+              ],
+              borderWidth: 2,
+              borderColor: '#fff'
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: 'bottom',
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function updateStats() {
+      const role = localStorage.getItem('userRole') || 'teacher';
+
+      // Role-specific statistics
+      switch(role) {
+        case 'admin':
+          animateNumber('totalStudents', 1247);
+          animateNumber('predictionsCount', 856);
+          animateNumber('accuracyRate', 94.2);
+          animateNumber('overviewAtRisk', 23);
+          break;
+        case 'headteacher':
+          animateNumber('totalStudents', 342); // School-specific
+          animateNumber('predictionsCount', 298);
+          animateNumber('accuracyRate', 93.5);
+          animateNumber('overviewAtRisk', 8);
+          break;
+        case 'teacher':
+          animateNumber('totalStudents', 45); // Class-specific
+          animateNumber('predictionsCount', 42);
+          animateNumber('accuracyRate', 91.8);
+          animateNumber('overviewAtRisk', 3);
+          break;
+        case 'ministry':
+          animateNumber('totalStudents', 125000); // National-level
+          animateNumber('predictionsCount', 98000);
+          animateNumber('accuracyRate', 92.1);
+          animateNumber('overviewAtRisk', 2850);
+          break;
+      }
+
+      // Update labels based on role
+      updateStatLabels(role);
+    }
+
+    function updateStatLabels(role) {
+      const labels = {
+        admin: {
+          students: 'Total in system',
+          predictions: 'System-wide predictions',
+          accuracy: 'Overall model accuracy',
+          risk: 'Students need intervention'
+        },
+        headteacher: {
+          students: 'Students in school',
+          predictions: 'School predictions',
+          accuracy: 'School model accuracy',
+          risk: 'School at-risk students'
+        },
+        teacher: {
+          students: 'Students in my classes',
+          predictions: 'My class predictions',
+          accuracy: 'My prediction accuracy',
+          risk: 'My at-risk students'
+        },
+        ministry: {
+          students: 'National enrollment',
+          predictions: 'National predictions',
+          accuracy: 'National model accuracy',
+          risk: 'National at-risk count'
+        }
+      };
+
+      const roleLabels = labels[role];
+      if (roleLabels) {
+        document.querySelector('#totalStudents').nextElementSibling.textContent = roleLabels.students;
+        document.querySelector('#predictionsCount').nextElementSibling.textContent = roleLabels.predictions;
+        document.querySelector('#accuracyRate').nextElementSibling.textContent = roleLabels.accuracy;
+        document.querySelector('#overviewAtRisk').nextElementSibling.textContent = roleLabels.risk;
+      }
+    }
+
+    function animateNumber(elementId, targetValue) {
+      const element = document.getElementById(elementId);
+      const isPercentage = elementId === 'passRate' || elementId === 'accuracyRate';
+      let currentValue = 0;
+      const increment = targetValue / 50;
+
+      const timer = setInterval(() => {
+        currentValue += increment;
+        if (currentValue >= targetValue) {
+          currentValue = targetValue;
+          clearInterval(timer);
+        }
+
+        if (isPercentage) {
+          element.textContent = currentValue.toFixed(1) + '%';
+        } else {
+          element.textContent = Math.floor(currentValue).toLocaleString();
+        }
+      }, 30);
+    }
+
+    function uploadData() {
+      // Trigger the hidden file input
+      const fileInput = document.getElementById('csvUploadInput');
+      fileInput.value = '';
+      fileInput.click();
+    }
+
+    document.getElementById('csvUploadInput').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
+        alert('Please select a valid CSV file.');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('csv_file', file);
+
+      // Show loading indicator
+      showReportModal('Uploading...', 'Please wait while we upload and process your CSV file.', true);
+
+      fetch('upload_student_data.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        closeReportModal();
+        if (data.success) {
+          alert('CSV upload successful! ' + (data.message || 'Student data has been imported.'));
+        } else {
+          alert('Upload failed: ' + (data.error || 'Unknown error'));
+        }
+      })
+      .catch(error => {
+        closeReportModal();
+        alert('Upload failed: ' + error);
+      });
+    });
+
+    function exportData() {
+      alert('Export functionality would be implemented here. This would generate downloadable reports in PDF/Excel format.');
+    }
+
+    async function loadStudentData() {
+      const role = localStorage.getItem('userRole') || 'teacher';
+      const institutionId = getInstitutionId();
+
+      try {
+        // Load at-risk students
+        const atRiskResponse = await fetch(`api/students.php?action=at_risk&institution_id=${institutionId}&user_role=${role}`);
+        const atRiskData = await atRiskResponse.json();
+
+        // Load safe students
+        const safeResponse = await fetch(`api/students.php?action=safe&institution_id=${institutionId}&user_role=${role}`);
+        const safeData = await safeResponse.json();
+
+        if (atRiskData.success && safeData.success) {
+          populateStudentList('atRiskStudents', atRiskData.students, true);
+          populateStudentList('safeStudents', safeData.students, false);
+
+          // Update statistics
+          updateStudentStatistics(atRiskData.count, safeData.count);
+        } else {
+          console.error('Failed to load student data from database');
+          // Fallback to static data
+          loadStaticStudentData();
+        }
+      } catch (error) {
+        console.error('Database connection failed, using offline mode:', error);
+        // Show offline mode indicator
+        showOfflineModeIndicator();
+        // Fallback to static data
+        loadStaticStudentData();
+      }
+    }
+
+    function getInstitutionId() {
+      // In a real app, this would be stored during login
+      // For now, we'll map institution names to IDs
+      const institutionName = localStorage.getItem('userInstitution');
+      const institutionMap = {
+        'Mzuzu Secondary School': 1,
+        'Katoto Secondary School': 2,
+        'Luwinga Secondary School': 3,
+        'Mzuzu Government Secondary School': 4,
+        'Mzuzu International Academy': 5,
+        'Ministry of Education, Science and Technology': 6,
+        'MSCE Prediction System': 7
+      };
+      return institutionMap[institutionName] || 1;
+    }
+
+    function updateStudentStatistics(atRiskCount, safeCount) {
+      // Update the overview statistics
+      const totalStudents = atRiskCount + safeCount;
+      animateNumber('overviewAtRisk', atRiskCount);
+
+      // Update risk chart if it exists
+      updateRiskChart(atRiskCount, safeCount);
+    }
+
+    function loadStaticStudentData() {
+      // Fallback to original static data
+      const role = localStorage.getItem('userRole') || 'teacher';
+      let atRiskStudents, safeStudents;
+
+      switch(role) {
+        case 'admin':
+          atRiskStudents = getAdminAtRiskStudents();
+          safeStudents = getAdminSafeStudents();
+          break;
+        case 'headteacher':
+          atRiskStudents = getSchoolAtRiskStudents();
+          safeStudents = getSchoolSafeStudents();
+          break;
+        case 'teacher':
+          atRiskStudents = getClassAtRiskStudents();
+          safeStudents = getClassSafeStudents();
+          break;
+        case 'ministry':
+          atRiskStudents = getNationalAtRiskSummary();
+          safeStudents = getNationalSafeSummary();
+          break;
+      }
+
+      populateStudentList('atRiskStudents', atRiskStudents, true);
+      populateStudentList('safeStudents', safeStudents, false);
+    }
+
+    function getClassAtRiskStudents() {
+      const school = localStorage.getItem('userInstitution') || 'Mzuzu Secondary School';
+      return [
+        { name: 'Chisomo Banda', id: 'MSS001', currentMarks: 45, predictedMarks: 47, predictedGrade: '7', predictedRemark: 'Pass', riskScore: 85, class: 'Form 4A', school: school },
+        { name: 'Thandiwe Phiri', id: 'MSS045', currentMarks: 38, predictedMarks: 35, predictedGrade: '9', predictedRemark: 'Fail', riskScore: 92, class: 'Form 4A', school: school },
+        { name: 'Kondwani Mwale', id: 'MSS078', currentMarks: 42, predictedMarks: 41, predictedGrade: '8', predictedRemark: 'Pass', riskScore: 78, class: 'Form 4B', school: school }
+      ];
+    }
+
+    function getClassSafeStudents() {
+      const school = localStorage.getItem('userInstitution') || 'Mzuzu Secondary School';
+      return [
+        { name: 'Mphatso Chisale', id: 'MSS002', currentMarks: 78, predictedMarks: 76, predictedGrade: '2', predictedRemark: 'Weak Distinction', riskScore: 15, class: 'Form 4A', school: school },
+        { name: 'Chimwemwe Gondwe', id: 'MSS003', currentMarks: 85, predictedMarks: 87, predictedGrade: '1', predictedRemark: 'Strong Distinction', riskScore: 8, class: 'Form 4A', school: school },
+        { name: 'Dalitso Mbewe', id: 'MSS004', currentMarks: 72, predictedMarks: 67, predictedGrade: '3', predictedRemark: 'Credit', riskScore: 22, class: 'Form 4B', school: school }
+      ];
+    }
+
+    function getSchoolAtRiskStudents() {
+      const school = localStorage.getItem('userInstitution') || 'Mzuzu Secondary School';
+      return [
+        { name: 'Chisomo Banda', id: 'MSS001', currentMarks: 45, predictedMarks: 47, predictedGrade: '7', predictedRemark: 'Pass', riskScore: 85, class: 'Form 4A', school: school },
+        { name: 'Thandiwe Phiri', id: 'MSS045', currentMarks: 38, predictedMarks: 35, predictedGrade: '9', predictedRemark: 'Fail', riskScore: 92, class: 'Form 4A', school: school },
+        { name: 'Kondwani Mwale', id: 'MSS078', currentMarks: 42, predictedMarks: 41, predictedGrade: '8', predictedRemark: 'Pass', riskScore: 78, class: 'Form 4B', school: school },
+        { name: 'Pemphero Tembo', id: 'MSS112', currentMarks: 48, predictedMarks: 51, predictedGrade: '6', predictedRemark: 'Credit', riskScore: 71, class: 'Form 4C', school: school },
+        { name: 'Yamikani Kachale', id: 'MSS156', currentMarks: 41, predictedMarks: 39, predictedGrade: '9', predictedRemark: 'Fail', riskScore: 88, class: 'Form 4D', school: school },
+        { name: 'Takondwa Nyirenda', id: 'MSS189', currentMarks: 39, predictedMarks: 37, predictedGrade: '9', predictedRemark: 'Fail', riskScore: 90, class: 'Form 4E', school: school },
+        { name: 'Limbani Chirwa', id: 'MSS203', currentMarks: 46, predictedMarks: 49, predictedGrade: '7', predictedRemark: 'Pass', riskScore: 74, class: 'Form 4F', school: school },
+        { name: 'Tiwonge Mvula', id: 'MSS234', currentMarks: 43, predictedMarks: 41, predictedGrade: '8', predictedRemark: 'Pass', riskScore: 82, class: 'Form 4G', school: school }
+      ];
+    }
+
+    function getSchoolSafeStudents() {
+      const school = localStorage.getItem('userInstitution') || 'Mzuzu Secondary School';
+      return [
+        { name: 'Mphatso Chisale', id: 'MSS002', currentMarks: 78, predictedMarks: 76, predictedGrade: '2', predictedRemark: 'Weak Distinction', riskScore: 15, class: 'Form 4A', school: school },
+        { name: 'Chimwemwe Gondwe', id: 'MSS003', currentMarks: 85, predictedMarks: 87, predictedGrade: '1', predictedRemark: 'Strong Distinction', riskScore: 8, class: 'Form 4A', school: school },
+        { name: 'Dalitso Mbewe', id: 'MSS004', currentMarks: 72, predictedMarks: 67, predictedGrade: '3', predictedRemark: 'Credit', riskScore: 22, class: 'Form 4B', school: school },
+        { name: 'Wongani Kamanga', id: 'MSS005', currentMarks: 81, predictedMarks: 83, predictedGrade: '1', predictedRemark: 'Strong Distinction', riskScore: 12, class: 'Form 4C', school: school },
+        { name: 'Chifundo Lungu', id: 'MSS006', currentMarks: 69, predictedMarks: 66, predictedGrade: '3', predictedRemark: 'Credit', riskScore: 28, class: 'Form 4D', school: school },
+        { name: 'Lusungu Mhango', id: 'MSS007', currentMarks: 76, predictedMarks: 78, predictedGrade: '2', predictedRemark: 'Weak Distinction', riskScore: 18, class: 'Form 4E', school: school }
+      ];
+    }
+
+    function getAdminAtRiskStudents() {
+      return [
+        { name: 'Chisomo Banda', id: 'MSS001', currentMarks: 45, predictedMarks: 47, predictedGrade: '7', predictedRemark: 'Pass', riskScore: 85, class: 'Form 4A', school: 'Mzuzu Secondary School' },
+        { name: 'Thandiwe Phiri', id: 'MSS045', currentMarks: 38, predictedMarks: 35, predictedGrade: '9', predictedRemark: 'Fail', riskScore: 92, class: 'Form 4A', school: 'Mzuzu Secondary School' },
+        { name: 'Blessings Mwanza', id: 'KTS023', currentMarks: 41, predictedMarks: 39, predictedGrade: '9', predictedRemark: 'Fail', riskScore: 87, class: 'Form 4C', school: 'Katoto Secondary School' },
+        { name: 'Mercy Kanyama', id: 'LWS067', currentMarks: 39, predictedMarks: 37, predictedGrade: '9', predictedRemark: 'Fail', riskScore: 91, class: 'Form 4B', school: 'Luwinga Secondary School' },
+        { name: 'Gift Phoya', id: 'MGS089', currentMarks: 44, predictedMarks: 46, predictedGrade: '7', predictedRemark: 'Pass', riskScore: 83, class: 'Form 4A', school: 'Mzuzu Government Secondary School' },
+        { name: 'Faith Msiska', id: 'MIA012', currentMarks: 47, predictedMarks: 49, predictedGrade: '7', predictedRemark: 'Pass', riskScore: 76, class: 'Form 4D', school: 'Mzuzu International Academy' }
+      ];
+    }
+
+    function getAdminSafeStudents() {
+      return [
+        { name: 'Mphatso Chisale', id: 'MSS002', currentMarks: 78, predictedMarks: 76, predictedGrade: '2', predictedRemark: 'Weak Distinction', riskScore: 15, class: 'Form 4A', school: 'Mzuzu Secondary School' },
+        { name: 'Chimwemwe Gondwe', id: 'MSS003', currentMarks: 85, predictedMarks: 87, predictedGrade: '1', predictedRemark: 'Strong Distinction', riskScore: 8, class: 'Form 4A', school: 'Mzuzu Secondary School' },
+        { name: 'Precious Banda', id: 'KTS045', currentMarks: 82, predictedMarks: 84, predictedGrade: '1', predictedRemark: 'Strong Distinction', riskScore: 11, class: 'Form 4B', school: 'Katoto Secondary School' },
+        { name: 'Emmanuel Chirwa', id: 'LWS078', currentMarks: 79, predictedMarks: 77, predictedGrade: '2', predictedRemark: 'Weak Distinction', riskScore: 16, class: 'Form 4C', school: 'Luwinga Secondary School' },
+        { name: 'Grace Mkandawire', id: 'MGS034', currentMarks: 74, predictedMarks: 72, predictedGrade: '2', predictedRemark: 'Weak Distinction', riskScore: 21, class: 'Form 4A', school: 'Mzuzu Government Secondary School' },
+        { name: 'Daniel Nkhoma', id: 'MIA056', currentMarks: 77, predictedMarks: 79, predictedGrade: '2', predictedRemark: 'Weak Distinction', riskScore: 18, class: 'Form 4B', school: 'Mzuzu International Academy' }
+      ];
+    }
+
+    function getNationalAtRiskSummary() {
+      return [
+        { name: 'Mzuzu City', id: 'MZUZU', currentGrade: 0, predictedGrade: '145 students at risk', riskScore: 8, class: 'Mzuzu Secondary Schools', school: 'Ministry of Education' },
+        { name: 'Mzimba District', id: 'MZIMBA', currentGrade: 0, predictedGrade: '320 students at risk', riskScore: 15, class: 'Rural Secondary Schools', school: 'Ministry of Education' },
+        { name: 'Nkhata Bay District', id: 'NKHATBAY', currentGrade: 0, predictedGrade: '185 students at risk', riskScore: 12, class: 'Lakeshore Schools', school: 'Ministry of Education' },
+        { name: 'Rumphi District', id: 'RUMPHI', currentGrade: 0, predictedGrade: '200 students at risk', riskScore: 14, class: 'Border District Schools', school: 'Ministry of Education' }
+      ];
+    }
+
+    function getNationalSafeSummary() {
+      return [
+        { name: 'Mzuzu City', id: 'MZUZU', currentGrade: 0, predictedGrade: '1,655 students safe', riskScore: 92, class: 'Mzuzu Secondary Schools', school: 'Ministry of Education' },
+        { name: 'Mzimba District', id: 'MZIMBA', currentGrade: 0, predictedGrade: '1,880 students safe', riskScore: 85, class: 'Rural Secondary Schools', school: 'Ministry of Education' },
+        { name: 'Nkhata Bay District', id: 'NKHATBAY', currentGrade: 0, predictedGrade: '1,315 students safe', riskScore: 88, class: 'Lakeshore Schools', school: 'Ministry of Education' },
+        { name: 'Rumphi District', id: 'RUMPHI', currentGrade: 0, predictedGrade: '1,300 students safe', riskScore: 86, class: 'Border District Schools', school: 'Ministry of Education' }
+      ];
+    }
+
+    function populateStudentList(containerId, students, isAtRisk) {
+      const container = document.getElementById(containerId);
+      const role = localStorage.getItem('userRole') || 'teacher';
+      container.innerHTML = '';
+
+      students.forEach(student => {
+        const studentCard = document.createElement('div');
+        studentCard.className = `student-card ${isAtRisk ? 'at-risk' : 'safe'}`;
+
+        // Handle both database and static data formats
+        const studentName = student.full_name || student.name;
+        const studentId = student.student_id || student.id;
+        const currentMarks = student.current_average || student.currentMarks;
+        const predictedMarks = student.predicted_marks || student.predictedMarks;
+        const predictedGrade = student.predicted_grade || student.predictedGrade;
+        const predictedRemark = student.predicted_remark || student.predictedRemark;
+        const className = student.class_name || student.class;
+        const schoolName = student.institution_name || student.school;
+        const riskScore = student.risk_score || student.riskScore;
+
+        let studentInfo = '';
+        switch(role) {
+          case 'ministry':
+            studentInfo = `
+              <h4>${studentName}</h4>
+              <p><strong>Grade ${predictedGrade}</strong> | ${predictedRemark} | ${className}</p>
+              <p style="font-size: 0.8rem; color: #666; margin-top: 3px;">Ministry of Education, Science and Technology</p>
+            `;
+            break;
+          case 'admin':
+            studentInfo = `
+              <h4>${studentName}</h4>
+              <p>ID: ${studentId} | Current: ${currentMarks}% | Predicted: ${predictedMarks}% (Grade ${predictedGrade})</p>
+              <p style="font-size: 0.8rem; color: ${getRemarkColor(predictedRemark)}; font-weight: bold; margin-top: 3px;">MSCE Result: ${predictedRemark}</p>
+              <p style="font-size: 0.8rem; color: #666; margin-top: 3px;">${schoolName} - ${className}</p>
+            `;
+            break;
+          case 'headteacher':
+            studentInfo = `
+              <h4>${studentName}</h4>
+              <p>ID: ${studentId} | Current: ${currentMarks}% | Predicted: ${predictedMarks}% (Grade ${predictedGrade})</p>
+              <p style="font-size: 0.8rem; color: ${getRemarkColor(predictedRemark)}; font-weight: bold; margin-top: 3px;">MSCE Result: ${predictedRemark}</p>
+              <p style="font-size: 0.8rem; color: #666; margin-top: 3px;">${schoolName} - ${className}</p>
+            `;
+            break;
+          case 'teacher':
+            studentInfo = `
+              <h4>${studentName}</h4>
+              <p>ID: ${studentId} | Current: ${currentMarks}% | Predicted: ${predictedMarks}% (Grade ${predictedGrade})</p>
+              <p style="font-size: 0.8rem; color: ${getRemarkColor(predictedRemark)}; font-weight: bold; margin-top: 3px;">MSCE Result: ${predictedRemark}</p>
+              <p style="font-size: 0.8rem; color: #666; margin-top: 3px;">${className} - Mathematics</p>
+            `;
+            break;
+        }
+
+        studentCard.innerHTML = `
+          <div class="student-info">
+            ${studentInfo}
+          </div>
+          <div class="risk-score ${isAtRisk ? 'high' : 'low'}">
+            <div class="score">${riskScore}%</div>
+            <div class="label">${isAtRisk ? 'Risk Level' : 'Success Rate'}</div>
+          </div>
+        `;
+
+        container.appendChild(studentCard);
+      });
+    }
+
+    function getRemarkColor(remark) {
+      switch(remark) {
+        case 'Strong Distinction': return '#27ae60';
+        case 'Weak Distinction': return '#2ecc71';
+        case 'Credit': return '#2980b9';
+        case 'Pass': return '#f39c12';
+        case 'Fail': return '#e74c3c';
+        default: return '#666';
+      }
+    }
+
+    async function generateReport(reportType) {
+      const role = localStorage.getItem('userRole') || 'teacher';
+      const institution = localStorage.getItem('userInstitution') || 'Mzuzu Secondary School';
+      const userId = localStorage.getItem('userId') || 1;
+      const institutionId = getInstitutionId();
+
+      // Show loading state
+      showReportModal('Generating Report...', 'Please wait while we generate your report.', true);
+
+      try {
+        const response = await fetch('api/reports.php?action=generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            reportType: reportType,
+            userRole: role,
+            institutionId: institutionId,
+            userId: userId
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          showReportModal(data.report.title, data.report.content, false);
+        } else {
+          showReportModal('Error', 'Failed to generate report: ' + (data.error || 'Unknown error'), false);
+        }
+      } catch (error) {
+        console.error('Report generation error:', error);
+        // Fallback to static report generation
+        setTimeout(() => {
+          const reportData = getReportData(reportType, role, institution);
+          showReportModal(reportData.title, reportData.content, false);
+        }, 1000);
+      }
+    }
+
+    async function viewReports(reportCategory) {
+      const role = localStorage.getItem('userRole') || 'teacher';
+      const institutionId = getInstitutionId();
+
+      try {
+        const response = await fetch(`api/reports.php?action=list&user_role=${role}&institution_id=${institutionId}&category=${reportCategory}`);
+        const data = await response.json();
+
+        if (data.success) {
+          showReportsListModal(reportCategory, data.reports);
+        } else {
+          // Fallback to static data
+          const reportsList = getAvailableReports(reportCategory, role);
+          showReportsListModal(reportCategory, reportsList);
+        }
+      } catch (error) {
+        console.error('Error loading reports:', error);
+        // Fallback to static data
+        const reportsList = getAvailableReports(reportCategory, role);
+        showReportsListModal(reportCategory, reportsList);
+      }
+    }
+
+    function getReportData(reportType, role, institution) {
+      const currentDate = new Date().toLocaleDateString();
+      const reports = {
+        'system': {
+          title: 'System Performance Report',
+          content: `
+            <h4>MSCE Prediction System Performance Report</h4>
+            <p><strong>Generated:</strong> ${currentDate}</p>
+            <p><strong>Report Period:</strong> Last 30 days</p>
+
+            <h5>System Statistics:</h5>
+            <ul>
+              <li>Total Active Users: 1,247</li>
+              <li>Predictions Generated: 856</li>
+              <li>System Uptime: 99.8%</li>
+              <li>Average Response Time: 0.3 seconds</li>
+            </ul>
+
+            <h5>ML Model Performance:</h5>
+            <ul>
+              <li>SVM (RBF Kernel): 94.2% accuracy</li>
+              <li>Random Forest: 92.8% accuracy</li>
+              <li>Decision Tree: 89.5% accuracy</li>
+              <li>Neural Network: 91.3% accuracy</li>
+            </ul>
+
+            <div style="margin-top: 20px;">
+              <button class="action-btn" onclick="downloadReport('system')">Download PDF</button>
+              <button class="action-btn" onclick="emailReport('system')">Email Report</button>
+            </div>
+          `
+        },
+        'school-performance': {
+          title: `${institution} - Performance Report`,
+          content: `
+            <h4>${institution} Performance Report</h4>
+            <p><strong>Generated:</strong> ${currentDate}</p>
+            <p><strong>Academic Year:</strong> 2024</p>
+
+            <h5>School Overview:</h5>
+            <ul>
+              <li>Total Students: 342</li>
+              <li>At-Risk Students: 8 (2.3%)</li>
+              <li>Predicted Pass Rate: 93.5%</li>
+              <li>Average Predicted Grade: 4.2</li>
+            </ul>
+
+            <h5>Grade Distribution (Predicted):</h5>
+            <ul>
+              <li>Grade 1-2 (Distinction): 45 students (13.2%)</li>
+              <li>Grade 3-6 (Credit): 289 students (84.5%)</li>
+              <li>Grade 7-8 (Pass): 6 students (1.8%)</li>
+              <li>Grade 9 (Fail): 2 students (0.6%)</li>
+            </ul>
+
+            <h5>Intervention Recommendations:</h5>
+            <ul>
+              <li>Focus on 8 at-risk students</li>
+              <li>Implement additional mathematics support</li>
+              <li>Parent-teacher conferences for Grade 7-9 students</li>
+            </ul>
+
+            <div style="margin-top: 20px;">
+              <button class="action-btn" onclick="downloadReport('school')">Download PDF</button>
+              <button class="action-btn" onclick="emailReport('school')">Email to Ministry</button>
+            </div>
+          `
+        },
+        'class-performance': {
+          title: 'Class Performance Report',
+          content: `
+            <h4>Mathematics Class Performance Report</h4>
+            <p><strong>Generated:</strong> ${currentDate}</p>
+            <p><strong>Teacher:</strong> ${localStorage.getItem('userEmail')}</p>
+            <p><strong>Institution:</strong> ${institution}</p>
+
+            <h5>Class Overview:</h5>
+            <ul>
+              <li>Total Students: 45</li>
+              <li>At-Risk Students: 3 (6.7%)</li>
+              <li>Class Average: 68.4%</li>
+              <li>Predicted Pass Rate: 93.3%</li>
+            </ul>
+
+            <h5>Student Performance by Grade:</h5>
+            <ul>
+              <li>Grade 1: 2 students (Strong Distinction)</li>
+              <li>Grade 2: 8 students (Weak Distinction)</li>
+              <li>Grade 3-6: 32 students (Credit)</li>
+              <li>Grade 7-8: 2 students (Pass)</li>
+              <li>Grade 9: 1 student (Fail)</li>
+            </ul>
+
+            <h5>Intervention Actions:</h5>
+            <ul>
+              <li>Extra tutoring for 3 at-risk students</li>
+              <li>Parent meetings scheduled</li>
+              <li>Peer mentoring program initiated</li>
+            </ul>
+
+            <div style="margin-top: 20px;">
+              <button class="action-btn" onclick="downloadReport('class')">Download PDF</button>
+              <button class="action-btn" onclick="emailReport('class')">Email to Head Teacher</button>
+            </div>
+          `
+        },
+        'national-performance': {
+          title: 'National Education Performance Report',
+          content: `
+            <h4>Republic of Malawi - National MSCE Performance Report</h4>
+            <p><strong>Generated:</strong> ${currentDate}</p>
+            <p><strong>Ministry of Education, Science and Technology</strong></p>
+
+            <h5>National Overview:</h5>
+            <ul>
+              <li>Total Students: 125,000</li>
+              <li>At-Risk Students: 2,850 (2.3%)</li>
+              <li>National Pass Rate: 92.1%</li>
+              <li>University Qualification Rate: 78.4%</li>
+            </ul>
+
+            <h5>Regional Performance:</h5>
+            <ul>
+              <li>Northern Region: 92% pass rate (Best performing)</li>
+              <li>Central Region: 91.5% pass rate</li>
+              <li>Southern Region: 93% pass rate</li>
+            </ul>
+
+            <h5>Policy Recommendations:</h5>
+            <ul>
+              <li>Increase teacher training in Northern Region</li>
+              <li>Expand ML prediction system nationally</li>
+              <li>Enhance intervention programs</li>
+            </ul>
+
+            <div style="margin-top: 20px;">
+              <button class="action-btn" onclick="downloadReport('national')">Download PDF</button>
+              <button class="action-btn" onclick="emailReport('national')">Share with Cabinet</button>
+            </div>
+          `
+        }
+      };
+
+      return reports[reportType] || {
+        title: 'Report Generated',
+        content: `<p>Report for ${reportType} has been generated successfully.</p>`
+      };
+    }
+
+    function getAvailableReports(category, role) {
+      const reports = {
+        'system': [
+          { name: 'System Performance Report - November 2024', date: '2024-11-15', status: 'Available' },
+          { name: 'User Activity Report - October 2024', date: '2024-10-31', status: 'Available' },
+          { name: 'ML Models Performance - Q3 2024', date: '2024-09-30', status: 'Available' }
+        ],
+        'monthly': [
+          { name: 'School Performance - November 2024', date: '2024-11-30', status: 'Available' },
+          { name: 'Teacher Effectiveness - October 2024', date: '2024-10-31', status: 'Available' },
+          { name: 'Student Outcomes - September 2024', date: '2024-09-30', status: 'Available' }
+        ],
+        'weekly': [
+          { name: 'Class Performance - Week 46', date: '2024-11-15', status: 'Available' },
+          { name: 'Student Progress - Week 45', date: '2024-11-08', status: 'Available' },
+          { name: 'Intervention Plans - Week 44', date: '2024-11-01', status: 'Available' }
+        ],
+        'quarterly': [
+          { name: 'National Performance - Q3 2024', date: '2024-09-30', status: 'Available' },
+          { name: 'Regional Analysis - Q2 2024', date: '2024-06-30', status: 'Available' },
+          { name: 'Policy Impact - Q1 2024', date: '2024-03-31', status: 'Available' }
+        ]
+      };
+
+      return reports[category] || [
+        { name: 'No reports available', date: 'N/A', status: 'N/A' }
+      ];
+    }
+
+    function showReportModal(title, content, isLoading) {
+      // Remove existing modal if any
+      const existingModal = document.getElementById('reportModal');
+      if (existingModal) {
+        existingModal.remove();
+      }
+
+      const modal = document.createElement('div');
+      modal.id = 'reportModal';
+      modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      `;
+
+      const modalContent = document.createElement('div');
+      modalContent.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        max-width: 800px;
+        max-height: 80vh;
+        overflow-y: auto;
+        position: relative;
+      `;
+
+      if (isLoading) {
+        modalContent.innerHTML = `
+          <div style="text-align: center;">
+            <div class="spinner" style="margin: 20px auto;"></div>
+            <h3>${title}</h3>
+            <p>${content}</p>
+          </div>
+        `;
+      } else {
+        modalContent.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3>${title}</h3>
+            <button onclick="closeReportModal()" style="background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer;">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div>${content}</div>
+        `;
+      }
+
+      modal.appendChild(modalContent);
+      document.body.appendChild(modal);
+
+      // Close modal when clicking outside
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeReportModal();
+        }
+      });
+    }
+
+    function showReportsListModal(category, reportsList) {
+      const title = `Available Reports - ${category.charAt(0).toUpperCase() + category.slice(1)}`;
+
+      let content = `
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+          <thead>
+            <tr style="background: #f8f9fa;">
+              <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Report Name</th>
+              <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Date</th>
+              <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Status</th>
+              <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      reportsList.forEach((report, index) => {
+        content += `
+          <tr>
+            <td style="padding: 12px; border: 1px solid #ddd;">${report.name}</td>
+            <td style="padding: 12px; border: 1px solid #ddd;">${report.date}</td>
+            <td style="padding: 12px; border: 1px solid #ddd;">
+              <span style="color: ${report.status === 'Available' ? '#27ae60' : '#666'}; font-weight: bold;">
+                ${report.status}
+              </span>
+            </td>
+            <td style="padding: 12px; border: 1px solid #ddd;">
+              ${report.status === 'Available' ?
+                `<button class="action-btn" onclick="downloadReport('${category}-${index}')" style="margin-right: 5px; padding: 5px 10px;">Download</button>
+                 <button class="action-btn" onclick="viewReportDetails('${category}-${index}')" style="padding: 5px 10px;">View</button>`
+                : 'N/A'}
+            </td>
+          </tr>
+        `;
+      });
+
+      content += `
+          </tbody>
+        </table>
+        <div style="margin-top: 20px; text-align: center;">
+          <button class="action-btn" onclick="closeReportModal()">Close</button>
+        </div>
+      `;
+
+      showReportModal(title, content, false);
+    }
+
+    function closeReportModal() {
+      const modal = document.getElementById('reportModal');
+      if (modal) {
+        modal.remove();
+      }
+    }
+
+    function downloadReport(reportId) {
+      alert(`Downloading report: ${reportId}. In a real implementation, this would generate and download a PDF file.`);
+    }
+
+    function emailReport(reportId) {
+      alert(`Emailing report: ${reportId}. In a real implementation, this would send the report via email to relevant stakeholders.`);
+    }
+
+    function viewReportDetails(reportId) {
+      alert(`Viewing detailed report: ${reportId}. In a real implementation, this would open the full report in a new window or detailed view.`);
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        // Clear all localStorage data
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('userInstitution');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('userFullName');
+        localStorage.removeItem('loginTime');
+
+        // Clear any session data
+        sessionStorage.clear();
+
+        // Optional: Call logout API to invalidate server session (only if online)
+        try {
+          fetch('api/auth.php?action=logout', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            }
+          }).catch(error => {
+            console.log('Logout API call failed (offline mode):', error);
+          });
+        } catch (error) {
+          console.log('Logout API error (offline mode):', error);
+        }
+
+        // Show logout message
+        alert('You have been logged out successfully!');
+
+        // Redirect to get started page
+        window.location.href = 'get_started.html';
+      }
+    }
+
+    function showOfflineModeIndicator() {
+      // Create offline mode banner
+      const banner = document.createElement('div');
+      banner.id = 'offlineBanner';
+      banner.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: #f39c12;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        z-index: 1000;
+        font-weight: bold;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      `;
+      banner.innerHTML = `
+        <i class="fas fa-wifi" style="text-decoration: line-through;"></i>
+        OFFLINE MODE - Using demo data (Database connection not available)
+        <button onclick="this.parentElement.style.display='none'" style="background: none; border: none; color: white; margin-left: 15px; cursor: pointer;">✕</button>
+      `;
+
+      // Add banner to page
+      document.body.insertBefore(banner, document.body.firstChild);
+
+      // Adjust main content to account for banner
+      document.querySelector('.main-content').style.marginTop = '60px';
+    }
+
+    // Add some interactivity
+    document.querySelectorAll('.stat-card').forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.borderLeftColor = '#007847';
+      });
+
+      card.addEventListener('mouseleave', function() {
+        this.style.borderLeftColor = '#DF1E26';
+      });
+    });
+  </script>
+
+  <!-- Dashboard Connector - Connects to real Katoto student database -->
+  <script src="dashboard_connector.js"></script>
+</body>
+</html>

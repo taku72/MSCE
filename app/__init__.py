@@ -12,7 +12,8 @@ csrf = CSRFProtect()
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev')
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///instance/app.db'
+    # Use MySQL instead of SQLite
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('MYSQL_URI', 'mysql+pymysql://root:@localhost/msce_prediction_system')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
     db.init_app(app)

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSCE Prediction System - Get Started</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+            min-height: 100vh;
+        }
+        /* Navbar Styles */
+        .navbar {
+            width: 100%;
+            background: #fff;
+            box-shadow: 0 2px 12px rgba(44, 62, 80, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar .logo {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #4f46e5;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar .login-btn {
+            background: linear-gradient(135deg, #6366f1, #3b82f6);
+            color: #fff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.2s;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.08);
+        }
+        .navbar .login-btn:hover {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            transform: translateY(-2px) scale(1.04);
+        }
+        /* Landing Container */
+        .container {
+            max-width: 1100px;
+            margin: 60px auto 0 auto;
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(44,62,80,0.08);
+            padding: 48px 36px 36px 36px;
+            text-align: center;
+        }
+        .header h1 {
+            color: #1e293b;
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .header p {
+            color: #64748b;
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+        }
+        .subtitle {
+            color: #6366f1;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 32px;
+        }
+        .main-cta {
+            margin: 40px 0 32px 0;
+        }
+        .get-started-btn {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            font-size: 1.4rem;
+            padding: 20px 54px;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(255, 65, 108, 0.18);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            animation: pulse 2s infinite ease-in-out;
+        }
+        .get-started-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 20px 40px rgba(255, 65, 108, 0.25);
+            animation: none;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1.05); box-shadow: 0 10px 30px rgba(255, 65, 108, 0.13); }
+            50% { transform: scale(1.1); box-shadow: 0 15px 40px rgba(255, 65, 108, 0.18); }
+            100% { transform: scale(1.05); box-shadow: 0 10px 30px rgba(255, 65, 108, 0.13); }
+        }
+        .features-section {
+            margin: 60px 0 40px 0;
+        }
+        .features-title {
+            color: #1e293b;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 32px;
+        }
+        .feature-card {
+            background: #f1f5f9;
+            padding: 32px 18px;
+            border-radius: 16px;
+            border-left: 5px solid #6366f1;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 2px 12px rgba(99, 102, 241, 0.04);
+        }
+        .feature-card:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.10);
+        }
+        .feature-card .icon {
+            font-size: 2.7rem;
+            margin-bottom: 12px;
+        }
+        .feature-card h3 {
+            color: #1e293b;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+        .feature-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+        .quick-stats {
+            background: #f8fafc;
+            padding: 32px 0 18px 0;
+            border-radius: 16px;
+            margin: 36px 0 0 0;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 24px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #6366f1;
+            display: block;
+        }
+        .stat-label {
+            color: #64748b;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        .grading-info {
+            background: #fef9c3;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 24px 12px;
+            margin: 40px 0 0 0;
+        }
+        .grading-info h4 {
+            color: #b45309;
+            margin-bottom: 12px;
+        }
+        .grade-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+        .grade-item {
+            background: #fff;
+            padding: 8px;
+            border-radius: 5px;
+            text-align: center;
+            border-left: 3px solid #f59e42;
+        }
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 40px 0 0 0;
+        }
+        .btn {
+            background: linear-gradient(135deg, #6366f1, #3b82f6);
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .btn.primary {
+            background: linear-gradient(135deg, #6366f1, #3b82f6);
+        }
+        .btn.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+        .btn.info {
+            background: linear-gradient(135deg, #f59e42, #fbbf24);
+            color: #fff;
+        }
+        .btn.secondary {
+            background: linear-gradient(135deg, #64748b, #334155);
+        }
+        .btn:hover {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.10);
+        }
+        /* Participating Schools */
+        .schools-section {
+            margin: 48px 0 0 0;
+            padding: 24px 0 0 0;
+            border-top: 1px solid #e0e7ef;
+        }
+        .schools-title {
+            color: #1e293b;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .schools-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+        }
+        .school-card {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 16px 24px;
+            min-width: 220px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.04);
+        }
+        .school-card strong {
+            color: #6366f1;
+            font-size: 1.1rem;
+        }
+        .school-card small {
+            color: #64748b;
+        }
+        /* Footer */
+        .footer {
+            margin-top: 48px;
+            text-align: center;
+            color: #64748b;
+            font-size: 1rem;
+            padding-bottom: 24px;
+        }
+        @media (max-width: 900px) {
+            .container {
+                padding: 24px 8px 18px 8px;
+            }
+            .navbar {
+                padding: 14px 12px;
+            }
+        }
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .features-title {
+                font-size: 1.2rem;
+            }
+            .container {
+                margin: 24px 0 0 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">🎓 MSCE Prediction</div>
+        <a href="simple_login.html" class="login-btn">Login</a>
+    </nav>
+    <div class="container">
+        <div class="header">
+            <h1>Malawi School Certificate of Education Performance Prediction</h1>
+            <p>Empowering schools with AI-driven insights for better student outcomes.</p>
+            <div class="subtitle">Mzuzu City Secondary Schools - Northern Region</div>
+        </div>
+        <div class="main-cta">
+            <a href="dashboard.html" class="get-started-btn">🚀 GET STARTED NOW</a>
+            <p style="margin-top: 15px; color: #64748b; font-style: italic;">Click to access the full system</p>
+        </div>
+        <div class="quick-stats">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">2</span>
+                    <div class="stat-label">Secondary Schools</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">9</span>
+                    <div class="stat-label">MSCE Grades</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">4</span>
+                    <div class="stat-label">Form Levels</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">AI</span>
+                    <div class="stat-label">ML Predictions</div>
+                </div>
+            </div>
+        </div>
+        <div class="features-section">
+            <div class="features-title">Key Features</div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h3>Upload Student Data</h3>
+                    <p>Import student information and academic performance data using CSV or Excel files.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🤖</div>
+                    <h3>AI Predictions</h3>
+                    <p>Generate MSCE grade predictions using machine learning models trained on historical data.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📈</div>
+                    <h3>Performance Analytics</h3>
+                    <p>View detailed analytics and identify students at risk of poor performance.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📋</div>
+                    <h3>Generate Reports</h3>
+                    <p>Create comprehensive reports for teachers, administrators, and ministry officials.</p>
+                </div>
+            </div>
+        </div>
+        <div class="action-buttons">
+            <a href="upload_excel_csv.php" class="btn primary">📊 Upload Student Data</a>
+            <a href="setup_models_integration.php" class="btn success">🤖 Setup ML Models</a>
+            <a href="dashboard.html" class="btn info">📈 View Dashboard</a>
+            <a href="predictions.html" class="btn secondary">🔮 View Predictions</a>
+        </div>
+        <div class="grading-info">
+            <h4>🎯 MSCE Grading System (Grades 1-9)</h4>
+            <div class="grade-grid">
+                <div class="grade-item"><strong>Grade 1:</strong> 80-100 (Strong Distinction)</div>
+                <div class="grade-item"><strong>Grade 2:</strong> 70-79 (Weak Distinction)</div>
+                <div class="grade-item"><strong>Grade 3:</strong> 65-69 (Credit)</div>
+                <div class="grade-item"><strong>Grade 4:</strong> 60-64 (Credit)</div>
+                <div class="grade-item"><strong>Grade 5:</strong> 55-59 (Credit)</div>
+                <div class="grade-item"><strong>Grade 6:</strong> 50-54 (Credit)</div>
+                <div class="grade-item"><strong>Grade 7:</strong> 45-49 (Pass)</div>
+                <div class="grade-item"><strong>Grade 8:</strong> 40-44 (Pass)</div>
+                <div class="grade-item"><strong>Grade 9:</strong> 0-39 (Fail)</div>
+            </div>
+        </div>
+        <div class="schools-section">
+            <div class="schools-title">🏫 Participating Schools</div>
+            <div class="schools-list">
+                <div class="school-card">
+                    <strong>Katoto Secondary School</strong><br>
+                    <small>Mzuzu City, Northern Region</small>
+                </div>
+                <div class="school-card">
+                    <strong>Luwinga Secondary School</strong><br>
+                    <small>Mzuzu City, Northern Region</small>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <p>🎓 Supporting quality education through data-driven insights</p>
+            <p>Ministry of Education, Science and Technology - Malawi</p>
+        </div>
+    </div>
+    <script>
+        // Animate stats on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                if (!isNaN(stat.textContent)) {
+                    const finalValue = parseInt(stat.textContent);
+                    let currentValue = 0;
+                    const increment = finalValue / 20;
+                    const timer = setInterval(() => {
+                        currentValue += increment;
+                        if (currentValue >= finalValue) {
+                            stat.textContent = finalValue;
+                            clearInterval(timer);
+                        } else {
+                            stat.textContent = Math.floor(currentValue);
+                        }
+                    }, 50);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

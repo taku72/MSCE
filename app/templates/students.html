@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-11 mx-auto">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="mb-0">Students</h2>
+      <a href="{{ url_for('main.add_student') }}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Add Student</a>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>#</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Date of Birth</th>
+                <th>Gender</th>
+                <th>Class</th>
+                <th>Institution</th>
+                <th>Guardian Name</th>
+                <th>Guardian Phone</th>
+                <th>Enrollment Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ s.first_name }}</td>
+                <td>{{ s.last_name }}</td>
+                <td>{{ s.date_of_birth }}</td>
+                <td>{{ s.gender }}</td>
+                <td>{{ s.class_id }}</td>
+                <td>{{ s.institution_id }}</td>
+                <td>{{ s.guardian_name }}</td>
+                <td>{{ s.guardian_phone }}</td>
+                <td>{{ s.enrollment_date }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="10" class="text-center text-muted">No students found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} 

@@ -63,7 +63,8 @@ INSERT INTO students (student_id, first_name, last_name, date_of_birth, gender, 
 
 -- Luwinga Secondary School students
 ('LWS067', 'Mercy', 'Kanyama', '2007-09-12', 'Female', 6, 3, 'Mr. Francis Kanyama', '+265-999-901-234', '2021-01-15'),
-('LWS078', 'Emmanuel', 'Chirwa', '2007-11-05', 'Male', 6, 3, 'Mrs. Agnes Chirwa', '+265-999-012-345', '2021-01-15');
+('LWS078', 'Emmanuel', 'Chirwa', '2007-11-05', 'Male', 6, 3, 'Mrs. Agnes Ch
+irwa', '+265-999-012-345', '2021-01-15');
 
 -- Insert student performance data
 INSERT INTO student_performance (student_id, form_1_average, form_2_average, form_3_average, form_4_mock_exam, attendance_rate, socioeconomic_status, current_average, academic_year, term) VALUES

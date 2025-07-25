@@ -5,6 +5,7 @@
     <title>{% block title %}MSCE Prediction System{% endblock %}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
     <style>
         html, body {
             height: 100%;
@@ -129,18 +130,23 @@
     <!-- Sidebar -->
     <div class="sidebar">
         <div class="sidebar-header">
-            <i class="bi bi-bar-chart-fill"></i> MSCE System
+            <i class="bi bi-bar-chart-fill"></i> MSCE Prediction System
         </div>
         <ul class="nav flex-column mb-auto">
             {% if current_user.is_authenticated %}
+                <li class="nav-item"><a href="{{ url_for('main.teacher_dashboard') }}" class="nav-link {% if request.endpoint == 'main.teacher_dashboard' %}active{% endif %}"><i class="bi bi-journal-text"></i> Dashboard</a></li>
                 {% if current_user.role == 'admin' %}
-                    <li class="nav-item"><a href="{{ url_for('main.admin_dashboard') }}" class="nav-link {% if request.endpoint == 'main.admin_dashboard' %}active{% endif %}"><i class="bi bi-people"></i> Admin Dashboard</a></li>
-                {% elif current_user.role == 'teacher' %}
-                    <li class="nav-item"><a href="{{ url_for('main.teacher_dashboard') }}" class="nav-link {% if request.endpoint == 'main.teacher_dashboard' %}active{% endif %}"><i class="bi bi-journal-text"></i> Teacher Dashboard</a></li>
-                    <li class="nav-item"><a href="{{ url_for('main.generate_report') }}" class="nav-link {% if request.endpoint == 'main.generate_report' %}active{% endif %}"><i class="bi bi-file-earmark-bar-graph"></i> Generate Report</a></li>
+                    <li class="nav-item"><a href="{{ url_for('main.institutions') }}" class="nav-link {% if request.endpoint == 'main.institutions' %}active{% endif %}"><i class="bi bi-building"></i> Institutions</a></li>
+                    <li class="nav-item"><a href="{{ url_for('main.classes') }}" class="nav-link {% if request.endpoint == 'main.classes' %}active{% endif %}"><i class="bi bi-collection"></i> Classes</a></li>
                 {% elif current_user.role == 'headteacher' %}
-                    <li class="nav-item"><a href="{{ url_for('main.headteacher_dashboard') }}" class="nav-link {% if request.endpoint == 'main.headteacher_dashboard' %}active{% endif %}"><i class="bi bi-clipboard-data"></i> Headteacher Dashboard</a></li>
+                    <li class="nav-item"><a href="{{ url_for('main.classes') }}" class="nav-link {% if request.endpoint == 'main.classes' %}active{% endif %}"><i class="bi bi-collection"></i> Classes</a></li>
+                    <li class="nav-item"><a href="{{ url_for('main.headteacher_reports') }}" class="nav-link {% if request.endpoint == 'main.headteacher_reports' %}active{% endif %}"><i class="bi bi-folder-symlink"></i> Teacher Reports</a></li>
+                {% elif current_user.role == 'teacher' %}
+                    <li class="nav-item"><a href="{{ url_for('main.students') }}" class="nav-link {% if request.endpoint == 'main.students' %}active{% endif %}"><i class="bi bi-person-lines-fill"></i> Students</a></li>
+                    <li class="nav-item"><a href="{{ url_for('main.performance') }}" class="nav-link {% if request.endpoint == 'main.performance' %}active{% endif %}"><i class="bi bi-graph-up"></i> Performance</a></li>
+                    <li class="nav-item"><a href="{{ url_for('main.predictions') }}" class="nav-link {% if request.endpoint == 'main.predictions' %}active{% endif %}"><i class="bi bi-lightbulb"></i> Predictions</a></li>
                 {% endif %}
+                <!-- Future: Students, Performance, Reports menu items here -->
             {% endif %}
         </ul>
         {% if current_user.is_authenticated %}
@@ -157,7 +163,7 @@
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container-fluid">
                 <a class="navbar-brand d-flex align-items-center gap-2" href="#">
-                    <i class="bi bi-bar-chart-fill"></i> MSCE Prediction System
+                   
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -182,15 +188,15 @@
             </div>
         </nav>
         <div class="content container-fluid">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-              {% if messages %}
-                {% for category, message in messages %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
                   <div class="alert alert-{{ category }} shadow-sm">{{ message }}</div>
-                {% endfor %}
-              {% endif %}
-            {% endwith %}
-            {% block content %}{% endblock %}
-        </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
         <div class="footer">
             &copy; {{ 2025 }} MSCE Prediction System &mdash; All rights reserved.
         </div>

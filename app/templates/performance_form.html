@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Student Performance{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-7 mx-auto">
+    <div class="card shadow-sm mb-4 animate__animated animate__fadeInDown">
+      <div class="card-body">
+        <h2 class="mb-4">{{ action }} Student Performance</h2>
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">{{ form.student_id.label }}{{ form.student_id(class_='form-select') }}</div>
+          <div class="mb-3">{{ form.subject.label }}{{ form.subject(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.form_1_average.label }}{{ form.form_1_average(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.form_2_average.label }}{{ form.form_2_average(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.form_3_average.label }}{{ form.form_3_average(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.form_4_mock_exam.label }}{{ form.form_4_mock_exam(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.attendance_rate.label }}{{ form.attendance_rate(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.socioeconomic_status.label }}{{ form.socioeconomic_status(class_='form-select') }}</div>
+          <div class="mb-3">{{ form.current_average.label }}{{ form.current_average(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.academic_year.label }}{{ form.academic_year(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.term.label }}{{ form.term(class_='form-select') }}</div>
+          {{ form.submit(class_='btn btn-success') }}
+          <a href="{{ url_for('main.performance') }}" class="btn btn-secondary ms-2">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+{% endblock %} 

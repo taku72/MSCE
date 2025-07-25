@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Class{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-6 mx-auto">
+    <div class="card shadow-sm mb-4 animate__animated animate__fadeInDown">
+      <div class="card-body">
+        <h2 class="mb-4">{{ action }} Class</h2>
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">{{ form.name.label }}{{ form.name(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.form_level.label }}{{ form.form_level(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.section.label }}{{ form.section(class_='form-control') }}</div>
+          <div class="mb-3">{{ form.teacher_id.label }}{{ form.teacher_id(class_='form-select') }}</div>
+          <div class="mb-3">{{ form.institution_id.label }}{{ form.institution_id(class_='form-select') }}</div>
+          <div class="mb-3">{{ form.academic_year.label }}{{ form.academic_year(class_='form-control') }}</div>
+          {{ form.submit(class_='btn btn-success') }}
+          <a href="{{ url_for('main.classes') }}" class="btn btn-secondary ms-2">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+{% endblock %} 

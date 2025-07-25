@@ -1,0 +1,72 @@
+/* Custom UI enhancements for MSCE Prediction System */
+
+/* Smooth button hover transitions */
+.btn {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Add subtle shadow on button hover */
+.btn:hover {
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Table improvements */
+.table thead th {
+  vertical-align: middle;
+  text-align: center;
+}
+
+.table tbody td {
+  vertical-align: middle;
+}
+
+/* Badge styles for categorical data */
+.badge-gender-male {
+  background-color: #0d6efd; /* Bootstrap primary blue */
+  color: white;
+}
+
+.badge-gender-female {
+  background-color: #d63384; /* Bootstrap pink */
+  color: white;
+}
+
+/* Card header styling */
+.card h2 {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Form label styling */
+form label {
+  font-weight: 500;
+}
+
+/* Form input focus */
+.form-control:focus, .form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Tooltip enhancements */
+[data-bs-toggle="tooltip"] {
+  cursor: pointer;
+}
+
+/* Responsive adjustments */
+@media (max-width: 575.98px) {
+  .btn {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Animate card fade-in */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}

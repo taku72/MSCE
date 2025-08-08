@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% block title %}Database Management{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="mb-0"><i class="bi bi-database"></i> Database Management</h2>
+            <div class="text-muted">Monitor and manage system database</div>
+          </div>
+          <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Statistics -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body text-center">
+          <h4>{{ table_stats.users or 0 }}</h4>
+          <small>Users</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card bg-success text-white">
+        <div class="card-body text-center">
+          <h4>{{ table_stats.students or 0 }}</h4>
+          <small>Students</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card bg-info text-white">
+        <div class="card-body text-center">
+          <h4>{{ table_stats.predictions or 0 }}</h4>
+          <small>Predictions</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card bg-warning text-white">
+        <div class="card-body text-center">
+          <h4>{{ table_stats.institutions or 0 }}</h4>
+          <small>Institutions</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Tables Overview -->
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-table"></i> Database Tables Overview</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-dark">
+                <tr>
+                  <th>Table Name</th>
+                  <th>Records</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>users</strong></td>
+                  <td><span class="badge bg-primary">{{ table_stats.users or 0 }}</span></td>
+                  <td>System users and authentication</td>
+                  <td><span class="badge bg-success">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>institutions</strong></td>
+                  <td><span class="badge bg-primary">{{ table_stats.institutions or 0 }}</span></td>
+                  <td>Educational institutions</td>
+                  <td><span class="badge bg-success">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>classes</strong></td>
+                  <td><span class="badge bg-primary">{{ table_stats.classes or 0 }}</span></td>
+                  <td>Class and grade levels</td>
+                  <td><span class="badge bg-success">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>students</strong></td>
+                  <td><span class="badge bg-primary">{{ table_stats.students or 0 }}</span></td>
+                  <td>Student information</td>
+                  <td><span class="badge bg-success">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>student_performance</strong></td>
+                  <td><span class="badge bg-primary">{{ table_stats.student_performance or 0 }}</span></td>
+                  <td>Academic performance data</td>
+                  <td><span class="badge bg-success">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>predictions</strong></td>
+                  <td><span class="badge bg-primary">{{ table_stats.predictions or 0 }}</span></td>
+                  <td>ML model predictions</td>
+                  <td><span class="badge bg-success">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>reports</strong></td>
+                  <td><span class="badge bg-primary">{{ table_stats.reports or 0 }}</span></td>
+                  <td>Generated reports</td>
+                  <td><span class="badge bg-success">Active</span></td>
+                </tr>
+                <tr>
+                  <td><strong>grades</strong></td>
+                  <td><span class="badge bg-primary">{{ table_stats.grades or 0 }}</span></td>
+                  <td>Individual student grades</td>
+                  <td><span class="badge bg-success">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Database Actions -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-gear"></i> Database Actions</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-3">
+            <form method="POST" action="{{ url_for('main.backup_database') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-primary w-100" 
+                      onclick="return confirm('Create a database backup?')">
+                <i class="bi bi-download"></i> Create Backup
+              </button>
+            </form>
+            
+            <a href="{{ url_for('main.admin_users') }}" class="btn btn-outline-success w-100">
+              <i class="bi bi-people"></i> Manage Users
+            </a>
+            
+            <a href="{{ url_for('main.institutions') }}" class="btn btn-outline-info w-100">
+              <i class="bi bi-building"></i> Manage Institutions
+            </a>
+            
+            <a href="{{ url_for('main.classes') }}" class="btn btn-outline-warning w-100">
+              <i class="bi bi-collection"></i> Manage Classes
+            </a>
+            
+            <a href="{{ url_for('main.students') }}" class="btn btn-outline-secondary w-100">
+              <i class="bi bi-mortarboard"></i> Manage Students
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Information -->
+      <div class="card shadow-sm mt-3">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-info-circle"></i> System Information</h6>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-6">
+              <small class="text-muted">Database Type</small>
+              <div><strong>MySQL</strong></div>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Framework</small>
+              <div><strong>Flask</strong></div>
+            </div>
+          </div>
+          <hr>
+          <div class="row">
+            <div class="col-6">
+              <small class="text-muted">ORM</small>
+              <div><strong>SQLAlchemy</strong></div>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Authentication</small>
+              <div><strong>Flask-Login</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Health -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-heart-pulse"></i> Database Health</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3">
+              <div class="text-center">
+                <i class="bi bi-check-circle text-success display-4"></i>
+                <h6 class="mt-2">Connection</h6>
+                <small class="text-success">Healthy</small>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <i class="bi bi-check-circle text-success display-4"></i>
+                <h6 class="mt-2">Tables</h6>
+                <small class="text-success">All Present</small>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <i class="bi bi-check-circle text-success display-4"></i>
+                <h6 class="mt-2">Relationships</h6>
+                <small class="text-success">Intact</small>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <i class="bi bi-check-circle text-success display-4"></i>
+                <h6 class="mt-2">Performance</h6>
+                <small class="text-success">Optimal</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} 

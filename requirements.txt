@@ -7,4 +7,5 @@ pandas
 scikit-learn
 joblib
 python-dotenv 
-pymysql 
+pymysql
+email-validator 

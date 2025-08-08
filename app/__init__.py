@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_wtf import CSRFProtect
 import os
+from flask_wtf.csrf import generate_csrf
 
 # Initialize extensions
 login_manager = LoginManager()
@@ -19,6 +20,11 @@ def create_app():
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
+
+    # Expose csrf_token() in Jinja for non-FlaskForm POST forms
+    @app.context_processor
+    def inject_csrf_token():
+        return dict(csrf_token=generate_csrf)
 
     from . import routes
     app.register_blueprint(routes.bp)

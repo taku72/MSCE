@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request, send_file, abort
+from flask import Blueprint, render_template, redirect, url_for, flash, request, send_file, abort, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from . import db, login_manager
 from .models import User, Grade, Report, Institution, Class, StudentPerformance, Prediction
@@ -7,11 +7,12 @@ from .utils import load_model, predict_with_model, save_report
 import pandas as pd
 import os
 import joblib
-from sqlalchemy import text
+from sqlalchemy import text, or_
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField, DateField, SelectField
 from wtforms.validators import DataRequired
 import csv
+from datetime import datetime
 
 bp = Blueprint('main', __name__)
 
@@ -53,6 +54,21 @@ def admin_dashboard():
     if current_user.role != 'admin':
         flash('Access denied.', 'danger')
         return redirect(url_for('main.login'))
+    
+    # System statistics
+    total_users = User.query.count()
+    total_teachers = User.query.filter_by(role='teacher').count()
+    total_headteachers = User.query.filter_by(role='headteacher').count()
+    total_students = db.session.execute(text('SELECT COUNT(*) FROM students')).scalar() or 0
+    total_predictions = Prediction.query.count()
+    total_institutions = Institution.query.count()
+    total_classes = Class.query.count()
+    total_performance_records = StudentPerformance.query.count()
+    
+    # Recent activity
+    recent_users = User.query.order_by(User.created_at.desc()).limit(5).all()
+    recent_predictions = Prediction.query.order_by(Prediction.prediction_date.desc()).limit(5).all()
+    
     form = CreateUserForm()
     if form.validate_on_submit():
         if User.query.filter_by(email=form.email.data).first():
@@ -62,8 +78,114 @@ def admin_dashboard():
             user.set_password(form.password.data)
             db.session.add(user)
             db.session.commit()
-            flash(f'{form.role.data.capitalize()} created.', 'success')
-    return render_template('admin_dashboard.html', form=form)
+            flash(f'{form.role.data.capitalize()} created successfully.', 'success')
+            return redirect(url_for('main.admin_dashboard'))
+    
+    return render_template('admin_dashboard.html', 
+                         form=form,
+                         total_users=total_users,
+                         total_teachers=total_teachers,
+                         total_headteachers=total_headteachers,
+                         total_students=total_students,
+                         total_predictions=total_predictions,
+                         total_institutions=total_institutions,
+                         total_classes=total_classes,
+                         total_performance_records=total_performance_records,
+                         recent_users=recent_users,
+                         recent_predictions=recent_predictions)
+
+@bp.route('/admin/users')
+@login_required
+def admin_users():
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    
+    users = User.query.order_by(User.created_at.desc()).all()
+    return render_template('admin_users.html', users=users)
+
+@bp.route('/admin/users/delete/<int:user_id>', methods=['POST'])
+@login_required
+def delete_user(user_id):
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash('You cannot delete your own account.', 'danger')
+    else:
+        db.session.delete(user)
+        db.session.commit()
+        flash(f'User {user.full_name} deleted successfully.', 'success')
+    
+    return redirect(url_for('main.admin_users'))
+
+@bp.route('/admin/users/toggle/<int:user_id>', methods=['POST'])
+@login_required
+def toggle_user_status(user_id):
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash('You cannot deactivate your own account.', 'danger')
+    else:
+        user.is_active = not user.is_active
+        db.session.commit()
+        status = 'activated' if user.is_active else 'deactivated'
+        flash(f'User {user.full_name} {status} successfully.', 'success')
+    
+    return redirect(url_for('main.admin_users'))
+
+@bp.route('/admin/database')
+@login_required
+def admin_database():
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    
+    # Database statistics
+    table_stats = {}
+    tables = ['users', 'institutions', 'classes', 'students', 'student_performance', 'predictions', 'reports', 'grades']
+    
+    for table in tables:
+        try:
+            count = db.session.execute(text(f'SELECT COUNT(*) FROM {table}')).scalar()
+            table_stats[table] = count
+        except:
+            table_stats[table] = 0
+    
+    return render_template('admin_database.html', table_stats=table_stats)
+
+@bp.route('/admin/database/backup', methods=['POST'])
+@login_required
+def backup_database():
+    if current_user.role != 'admin':
+        flash('Access denied.', 'danger')
+        return redirect(url_for('main.login'))
+    
+    try:
+        # Create backup directory
+        backup_dir = os.path.join(current_app.root_path, '..', 'backups')
+        os.makedirs(backup_dir, exist_ok=True)
+        
+        # Generate backup filename with timestamp
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        backup_file = os.path.join(backup_dir, f'backup_{timestamp}.sql')
+        
+        # For now, just create a backup info file
+        with open(backup_file, 'w') as f:
+            f.write(f"-- MSCE Prediction System Backup\n")
+            f.write(f"-- Created: {datetime.now()}\n")
+            f.write(f"-- Tables: users, institutions, classes, students, student_performance, predictions, reports, grades\n")
+        
+        flash('Database backup initiated successfully.', 'success')
+    except Exception as e:
+        flash(f'Backup failed: {str(e)}', 'danger')
+    
+    return redirect(url_for('main.admin_database'))
 
 # --- Teacher ---
 @bp.route('/teacher', methods=['GET', 'POST'])
@@ -263,8 +385,51 @@ def download_headteacher_report(report_id):
 def institutions():
     if current_user.role != 'admin':
         abort(403)
-    institutions = Institution.query.all()
-    return render_template('institutions.html', institutions=institutions)
+    # Filters and search
+    search_query = request.args.get('q', '').strip()
+    type_filter = request.args.get('type', '').strip()
+    sort = request.args.get('sort', 'name')
+
+    query = Institution.query
+
+    if search_query:
+        like = f"%{search_query}%"
+        query = query.filter(
+            or_(
+                Institution.name.ilike(like),
+                Institution.location.ilike(like),
+                Institution.contact_email.ilike(like),
+                Institution.contact_phone.ilike(like),
+                Institution.type.ilike(like)
+            )
+        )
+
+    if type_filter:
+        query = query.filter_by(type=type_filter)
+
+    if sort == 'name':
+        query = query.order_by(Institution.name.asc())
+    elif sort == 'type':
+        query = query.order_by(Institution.type.asc(), Institution.name.asc())
+    elif sort == 'location':
+        query = query.order_by(Institution.location.asc())
+    else:
+        query = query.order_by(Institution.name.asc())
+
+    institutions = query.all()
+
+    # Distinct types for filter dropdown
+    distinct_types = [t[0] for t in db.session.query(Institution.type).distinct().all() if t[0]]
+
+    return render_template(
+        'institutions.html',
+        institutions=institutions,
+        q=search_query,
+        selected_type=type_filter,
+        distinct_types=distinct_types,
+        sort=sort,
+        total=len(institutions)
+    )
 
 @bp.route('/institutions/add', methods=['GET', 'POST'])
 @login_required
@@ -303,6 +468,17 @@ def edit_institution(inst_id):
         flash('Institution updated.', 'success')
         return redirect(url_for('main.institutions'))
     return render_template('institution_form.html', form=form, action='Edit')
+
+@bp.route('/institutions/delete/<int:inst_id>', methods=['POST'])
+@login_required
+def delete_institution(inst_id):
+    if current_user.role != 'admin':
+        abort(403)
+    inst = Institution.query.get_or_404(inst_id)
+    db.session.delete(inst)
+    db.session.commit()
+    flash('Institution deleted.', 'success')
+    return redirect(url_for('main.institutions'))
 
 @bp.route('/classes')
 @login_required

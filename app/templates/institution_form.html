@@ -1,24 +1,76 @@
 {% extends 'base.html' %}
 {% block title %}{{ action }} Institution{% endblock %}
 {% block content %}
-<div class="row">
-  <div class="col-lg-6 mx-auto">
-    <div class="card shadow-sm mb-4 animate__animated animate__fadeInDown">
-      <div class="card-body">
-        <h2 class="mb-4">{{ action }} Institution</h2>
-        <form method="POST">
-          {{ form.hidden_tag() }}
-          <div class="mb-3">{{ form.name.label }}{{ form.name(class_='form-control') }}</div>
-          <div class="mb-3">{{ form.type.label }}{{ form.type(class_='form-control') }}</div>
-          <div class="mb-3">{{ form.location.label }}{{ form.location(class_='form-control') }}</div>
-          <div class="mb-3">{{ form.contact_email.label }}{{ form.contact_email(class_='form-control') }}</div>
-          <div class="mb-3">{{ form.contact_phone.label }}{{ form.contact_phone(class_='form-control') }}</div>
-          {{ form.submit(class_='btn btn-success') }}
-          <a href="{{ url_for('main.institutions') }}" class="btn btn-secondary ms-2">Cancel</a>
-        </form>
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="card shadow-sm mb-4 animate__animated animate__fadeInDown">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-building"></i> {{ action }} Institution</h5>
+        </div>
+        <div class="card-body">
+          <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.name.label(class_='form-label') }}
+              {{ form.name(class_='form-control', placeholder='e.g., Lilongwe Secondary School') }}
+              {% if form.name.errors %}
+              <div class="text-danger small">{{ form.name.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.type.label(class_='form-label') }}
+              {{ form.type(class_='form-control', placeholder='e.g., Secondary, Primary, Private, Public') }}
+              {% if form.type.errors %}
+              <div class="text-danger small">{{ form.type.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.location.label(class_='form-label') }}
+              {{ form.location(class_='form-control', placeholder='City/District') }}
+              {% if form.location.errors %}
+              <div class="text-danger small">{{ form.location.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.contact_email.label(class_='form-label') }}
+              {{ form.contact_email(class_='form-control', placeholder='contact@example.com') }}
+              {% if form.contact_email.errors %}
+              <div class="text-danger small">{{ form.contact_email.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.contact_phone.label(class_='form-label') }}
+              {{ form.contact_phone(class_='form-control', placeholder='+265 1 234 567') }}
+              {% if form.contact_phone.errors %}
+              <div class="text-danger small">{{ form.contact_phone.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="text-end">
+              {{ form.submit(class_='btn btn-success') }}
+              <a href="{{ url_for('main.institutions') }}" class="btn btn-secondary ms-2">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tips / Help -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Tips</h5>
+        </div>
+        <div class="card-body">
+          <ul class="mb-0">
+            <li>Use a valid email address for institutional contact.</li>
+            <li>Include country code for phone numbers.</li>
+            <li>Types can be standardized, e.g., Secondary, Primary, Private, Public.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
 </div>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-{% endblock %} 
+{% endblock %}
